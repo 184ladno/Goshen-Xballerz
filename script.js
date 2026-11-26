@@ -14,6 +14,7 @@
      6. Compact sticky header (every page)
      7. Coach profile pop-ups (coaches page)
      8. Phone menu           (every page)
+     9. Coach login form     (coach login page – design only, no back end)
 
    Tip: if something stops working, open the browser's developer tools
    (F12 → Console). Errors there show the line number in this file.
@@ -458,6 +459,62 @@ function initPhoneMenu() {
 }
 
 
+/* ---------- 9. Coach login form (coach login page) ----------
+   Design only: there is no back end yet. The form checks both fields are
+   filled in, then explains that coach login isn't switched on. Nothing is
+   sent or stored. The Show/Hide button toggles the password visibility. */
+function initCoachLogin() {
+	const form = document.querySelector("#login-form");
+	if (!form) return;
+
+	const email = form.querySelector("#login-email");
+	const password = form.querySelector("#login-password");
+	const showButton = form.querySelector(".login-show");
+	const status = form.querySelector(".login-status");
+
+	showButton.addEventListener("click", () => {
+		const show = password.type === "password";
+		password.type = show ? "text" : "password";
+		showButton.textContent = show ? "Hide" : "Show";
+		showButton.setAttribute("aria-pressed", String(show));
+		password.focus();
+	});
+
+	function setStatus(message, isInfo) {
+		status.textContent = message;
+		status.classList.toggle("is-info", isInfo);
+	}
+
+	form.addEventListener("submit", (event) => {
+		event.preventDefault();
+		const emailOk = email.value.trim() !== "" && email.checkValidity();
+		const passwordOk = password.value !== "";
+		email.setAttribute("aria-invalid", String(!emailOk));
+		password.setAttribute("aria-invalid", String(!passwordOk));
+
+		if (!emailOk) {
+			setStatus("Please enter the email address you use with Goshen XBallerz.", false);
+			email.focus();
+			return;
+		}
+		if (!passwordOk) {
+			setStatus("Please enter your password.", false);
+			password.focus();
+			return;
+		}
+
+		// Placeholder until a real login system is connected.
+		setStatus("Coach login isn't switched on yet. Please check back soon, or contact Gareth if you need anything.", true);
+	});
+
+	form.addEventListener("input", (event) => {
+		if (event.target.getAttribute("aria-invalid") === "true") {
+			event.target.setAttribute("aria-invalid", "false");
+		}
+	});
+}
+
+
 /* ---------- Start everything ---------- */
 initPlayerDialog();
 document.querySelectorAll(".feature-showcase").forEach(initFeatureShowcase);
@@ -467,3 +524,4 @@ initContactForm();
 initMiniHeader();
 initCoachDialogs();
 initPhoneMenu();
+initCoachLogin();
