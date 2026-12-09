@@ -14,7 +14,11 @@
      6. Compact sticky header (every page)
      7. Coach profile pop-ups (coaches page)
      8. Phone menu           (every page)
-     9. Coach login form     (coach login page – design only, no back end)
+     9. Coach login form     (coach login page – demo login, see DEMO_LOGIN)
+     10. Coach cards         (coaches page – built from COACHES)
+     11. Page text editor    (every page, signed-in coaches only)
+     12. Coach bar           (every page, signed-in coaches only)
+     13. Coach dashboard     (dashboard.html)
 
    Tip: if something stops working, open the browser's developer tools
    (F12 → Console). Errors there show the line number in this file.
@@ -41,6 +45,90 @@ const POPULAR_QUESTIONS = [
 const HINT_FIRST_DELAY = 5000;   // first appearance after the page loads
 const HINT_VISIBLE_FOR = 5000;   // how long it stays on screen
 const HINT_REPEAT_EVERY = 20000; // time between appearances
+
+// Coaches shown on coaches.html (in this order). Coaches added, edited or
+// removed in the dashboard replace this list in that browser.
+// photo: "" shows the placeholder, or e.g. "images/gareth.webp".
+const COACHES = [
+	{
+		name: "Gareth", role: "HEAD COACH / FOUNDER", photo: "",
+		bio: "[Short bio: one or two lines about Gareth.]",
+		tags: ["[Specialism]", "[Specialism]"],
+		profile: "[Longer bio for the pop-up: Gareth's background, why he started Goshen XBallerz and his coaching philosophy.]",
+		qualifications: ["[Qualification]", "[Qualification]"],
+		experience: ["[Experience]", "[Experience]"],
+	},
+	...[1, 2, 3].map(() => ({
+		name: "[Coach name]", role: "[ROLE]", photo: "",
+		bio: "[Short bio: background and what they focus on in sessions.]",
+		tags: ["[Specialism]", "[Specialism]"],
+		profile: "[Longer bio for the pop-up: the coach's background, playing/coaching history and what players can expect from their sessions.]",
+		qualifications: ["[Qualification]", "[Qualification]"],
+		experience: ["[Experience]", "[Experience]"],
+	})),
+];
+
+// DEMO coach login. This is NOT secure: anyone can read it in this file.
+// Swap it for a real login (server + database) before going live.
+const DEMO_LOGIN = { email: "coach@goshenxballerz.co.uk", password: "Goshen2026" };
+
+// Pages whose text can be edited from the dashboard.
+const EDITABLE_PAGES = [
+	{ file: "index.html", name: "Home" },
+	{ file: "about.html", name: "About" },
+	{ file: "coaches.html", name: "Coaches" },
+	{ file: "membership.html", name: "Membership" },
+	{ file: "contact.html", name: "Contact" },
+];
+
+
+/* ---------- Saved data (coach login + website edits) ----------
+   DEMO ONLY: everything is saved in this browser (localStorage), so
+   changes are only seen on this computer/browser. A live site would
+   send them to a server instead. */
+const SESSION_KEY = "gx-coach-session";
+const DATA_KEY = "gx-site-data";
+
+function readStorage(storage, key) {
+	try { return storage.getItem(key); } catch { return null; }
+}
+function isCoachSignedIn() {
+	return readStorage(sessionStorage, SESSION_KEY) === "1" || readStorage(localStorage, SESSION_KEY) === "1";
+}
+function signCoachIn(remember) {
+	try { (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, "1"); } catch { /* storage blocked */ }
+}
+function signCoachOut() {
+	try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch { /* storage blocked */ }
+	window.location.href = "coach-login.html";
+}
+function loadSiteData() {
+	try { return JSON.parse(localStorage.getItem(DATA_KEY)) || {}; } catch { return {}; }
+}
+function saveSiteData(data) {
+	try {
+		localStorage.setItem(DATA_KEY, JSON.stringify(data));
+		return true;
+	} catch {
+		alert("Sorry, the changes could not be saved. The browser's storage may be full (try smaller photos) or blocked.");
+		return false;
+	}
+}
+function getCoaches() {
+	const saved = loadSiteData().coaches;
+	return Array.isArray(saved) ? saved : COACHES;
+}
+function getFaq() {
+	const saved = loadSiteData().faq;
+	return Array.isArray(saved) ? saved : POPULAR_QUESTIONS;
+}
+function currentPageFile() {
+	return location.pathname.split("/").pop() || "index.html";
+}
+// Makes text safe to put inside HTML (so "<" in a bio can't break the page).
+function escapeHtml(text) {
+	return String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 
 
 /* ---------- Small helper used by several pop-ups ----------
@@ -174,13 +262,13 @@ function initFaqWidget() {
 	const widget = document.createElement("div");
 	widget.className = "faq-widget";
 
-	const items = POPULAR_QUESTIONS.map(({ question, answer }) => `
+	const items = getFaq().map(({ question, answer }) => `
 		<details class="faq-item">
 			<summary>
-				<span class="faq-question">${question}</span>
+				<span class="faq-question">${escapeHtml(question)}</span>
 				<span class="faq-icon" aria-hidden="true"></span>
 			</summary>
-			<div class="faq-answer"><p>${answer}</p></div>
+			<div class="faq-answer"><p>${escapeHtml(answer)}</p></div>
 		</details>`).join("");
 
 	widget.innerHTML = `
@@ -460,15 +548,23 @@ function initPhoneMenu() {
 
 
 /* ---------- 9. Coach login form (coach login page) ----------
-   Design only: there is no back end yet. The form checks both fields are
-   filled in, then explains that coach login isn't switched on. Nothing is
-   sent or stored. The Show/Hide button toggles the password visibility. */
+   Checks the email + password against DEMO_LOGIN (see Settings) and, if
+   they match, opens the dashboard. "Remember me" keeps the coach signed
+   in after the browser is closed. The Show/Hide button toggles the
+   password visibility. */
 function initCoachLogin() {
 	const form = document.querySelector("#login-form");
 	if (!form) return;
 
+	// Already signed in? Go straight to the dashboard.
+	if (isCoachSignedIn()) {
+		window.location.replace("dashboard.html");
+		return;
+	}
+
 	const email = form.querySelector("#login-email");
 	const password = form.querySelector("#login-password");
+	const remember = form.querySelector('[name="remember"]');
 	const showButton = form.querySelector(".login-show");
 	const status = form.querySelector(".login-status");
 
@@ -503,8 +599,19 @@ function initCoachLogin() {
 			return;
 		}
 
-		// Placeholder until a real login system is connected.
-		setStatus("Coach login isn't switched on yet. Please check back soon, or contact Gareth if you need anything.", true);
+		const matches = email.value.trim().toLowerCase() === DEMO_LOGIN.email.toLowerCase()
+			&& password.value === DEMO_LOGIN.password;
+		if (!matches) {
+			email.setAttribute("aria-invalid", "true");
+			password.setAttribute("aria-invalid", "true");
+			setStatus("That email or password isn't right. Please try again.", false);
+			password.select();
+			return;
+		}
+
+		signCoachIn(remember && remember.checked);
+		setStatus("Signed in. Opening your dashboard...", true);
+		window.location.href = "dashboard.html";
 	});
 
 	form.addEventListener("input", (event) => {
@@ -515,7 +622,405 @@ function initCoachLogin() {
 }
 
 
+/* ---------- 10. Coach cards (coaches page) ----------
+   Builds the coach cards in .team-list from COACHES (see Settings), or
+   from the list saved in the dashboard. Runs before section 7 so the
+   pop-ups work on the new cards. */
+const PERSON_ICON = '<svg viewBox="0 0 24 24" focusable="false"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.2c-4.4 0-8 2.3-8 5.2V21h16v-1.6c0-2.9-3.6-5.2-8-5.2z"/></svg>';
+
+function coachPhotoHtml(coach) {
+	if (coach.photo) return `<img src="${escapeHtml(coach.photo)}" alt="Photo of ${escapeHtml(coach.name)}">`;
+	return `<div class="media-placeholder" aria-hidden="true">${PERSON_ICON}<span>Coach photo</span></div>`;
+}
+
+function coachCardHtml(coach) {
+	const list = (items) => (items || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+	const detail = (title, items) => items && items.length
+		? `<div class="coach-detail"><h3>${title}</h3><ul>${list(items)}</ul></div>` : "";
+	const details = detail("Qualifications", coach.qualifications) + detail("Experience", coach.experience);
+	return `
+		<li class="team-card">
+			<figure class="team-photo">${coachPhotoHtml(coach)}</figure>
+			<div class="team-copy">
+				<p class="feature-eyebrow">${escapeHtml(coach.role)}</p>
+				<h3>${escapeHtml(coach.name)}</h3>
+				${coach.bio ? `<p>${escapeHtml(coach.bio)}</p>` : ""}
+				${coach.tags && coach.tags.length ? `<ul class="team-tags" aria-label="Specialisms">${list(coach.tags)}</ul>` : ""}
+				<button class="team-profile-button" type="button" aria-haspopup="dialog">View profile<span aria-hidden="true">+</span></button>
+			</div>
+			<div class="team-profile" hidden>
+				${coach.profile ? `<p>${escapeHtml(coach.profile)}</p>` : ""}
+				${details ? `<div class="coach-details">${details}</div>` : ""}
+			</div>
+		</li>`;
+}
+
+function initCoachList() {
+	const list = document.querySelector(".team-list");
+	if (!list) return;
+	list.innerHTML = getCoaches().map(coachCardHtml).join("");
+}
+
+
+/* ---------- 11. Page text editor (every page, coaches only) ----------
+   Text on a page (headings, paragraphs, list items, quotes) gets a
+   number in page order. Edits are saved under that number together with
+   the original text, and only re-applied while the original still
+   matches, so changing the .html files later can't put text in the
+   wrong place. Header, footer, forms, pop-ups and the coach cards are
+   left out (coach cards are edited in the dashboard). */
+const EDITABLE_TAGS = "h1, h2, h3, h4, p, li, blockquote, figcaption";
+const EDIT_SKIP = "header, footer, nav, form, dialog, button, .faq-widget, .mini-header, .coach-bar, .team-list, .feature-description-stage, .feature-progress, .media-placeholder, .coach-photo-placeholder, [aria-hidden='true']";
+
+let pageEditables = [];   // the editable elements, in page order
+let pageOriginals = [];   // their HTML as written in the .html file
+
+function applyPageEdits() {
+	if (document.body.classList.contains("dashboard-body") || document.querySelector("#login-form")) return;
+
+	const candidates = [...document.querySelectorAll(EDITABLE_TAGS)].filter((el) => !el.closest(EDIT_SKIP));
+	// Keep only the innermost ones (e.g. the <p> inside an <li>, not both).
+	pageEditables = candidates.filter((el) => !candidates.some((other) => other !== el && el.contains(other)));
+	pageOriginals = pageEditables.map((el) => el.innerHTML);
+
+	const edits = (loadSiteData().pages || {})[currentPageFile()] || {};
+	pageEditables.forEach((el, index) => {
+		const edit = edits[index];
+		if (edit && edit.orig === pageOriginals[index]) el.innerHTML = edit.html;
+	});
+}
+
+function countPageEdits(file) {
+	return Object.keys((loadSiteData().pages || {})[file] || {}).length;
+}
+
+function startPageEditing(bar) {
+	document.body.classList.add("is-editing");
+	pageEditables.forEach((el) => {
+		el.contentEditable = "true";
+		el.spellcheck = true;
+	});
+	bar.classList.add("is-editing");
+	if (pageEditables[0]) pageEditables[0].focus();
+
+	// Don't follow links while editing; paste as plain text only.
+	document.addEventListener("click", (event) => {
+		if (event.target.closest("[contenteditable='true']") && event.target.closest("a")) event.preventDefault();
+	}, true);
+	document.addEventListener("paste", (event) => {
+		if (!event.target.closest || !event.target.closest("[contenteditable='true']")) return;
+		event.preventDefault();
+		document.execCommand("insertText", false, event.clipboardData.getData("text/plain"));
+	});
+}
+
+function savePageEdits() {
+	const data = loadSiteData();
+	data.pages = data.pages || {};
+	const edits = {};
+	pageEditables.forEach((el, index) => {
+		if (el.innerHTML !== pageOriginals[index]) edits[index] = { orig: pageOriginals[index], html: el.innerHTML };
+	});
+	if (Object.keys(edits).length) data.pages[currentPageFile()] = edits;
+	else delete data.pages[currentPageFile()];
+	return saveSiteData(data);
+}
+
+function resetPageEdits(file) {
+	const data = loadSiteData();
+	if (data.pages) delete data.pages[file];
+	saveSiteData(data);
+}
+
+
+/* ---------- 12. Coach bar (every page, coaches only) ----------
+   When a coach is signed in, a small bar at the bottom-left offers
+   "Edit page text", "Dashboard" and "Log out". Opening a page with
+   ?edit=1 (the dashboard's "Edit text" links) starts editing straight away. */
+function initCoachBar() {
+	if (!isCoachSignedIn() || document.body.classList.contains("dashboard-body") || document.querySelector("#login-form")) return;
+
+	const canEdit = pageEditables.length > 0;
+	const bar = document.createElement("div");
+	bar.className = "coach-bar";
+	bar.setAttribute("role", "region");
+	bar.setAttribute("aria-label", "Coach tools");
+	bar.innerHTML = `
+		<span class="coach-bar-label">COACH MODE</span>
+		<div class="coach-bar-view">
+			${canEdit ? '<button type="button" class="coach-bar-button coach-bar-primary" data-action="edit">Edit page text</button>' : ""}
+			<a class="coach-bar-button" href="dashboard.html">Dashboard</a>
+			<button type="button" class="coach-bar-button" data-action="logout">Log out</button>
+		</div>
+		<div class="coach-bar-edit">
+			<span class="coach-bar-hint">Click any text to change it</span>
+			<button type="button" class="coach-bar-button coach-bar-primary" data-action="save">Save</button>
+			<button type="button" class="coach-bar-button" data-action="cancel">Cancel</button>
+			<button type="button" class="coach-bar-button coach-bar-danger" data-action="reset">Restore original</button>
+		</div>`;
+	document.body.append(bar);
+
+	bar.addEventListener("click", (event) => {
+		const action = event.target.closest("[data-action]")?.dataset.action;
+		if (action === "edit") startPageEditing(bar);
+		if (action === "logout") signCoachOut();
+		if (action === "save" && savePageEdits()) location.reload();
+		if (action === "cancel") location.reload();
+		if (action === "reset" && confirm("Put all the text on this page back to the original? Your edits to this page will be removed.")) {
+			resetPageEdits(currentPageFile());
+			location.reload();
+		}
+	});
+
+	const params = new URLSearchParams(location.search);
+	if (params.get("edit") === "1") {
+		history.replaceState(null, "", location.pathname);
+		if (canEdit) startPageEditing(bar);
+	}
+}
+
+
+/* ---------- 13. Coach dashboard (dashboard.html) ----------
+   Add / edit / reorder / remove coaches, edit the FAQ questions, open
+   any page in edit mode, and reset everything. */
+function initDashboard() {
+	if (!document.body.classList.contains("dashboard-body")) return;
+	if (!isCoachSignedIn()) {
+		window.location.replace("coach-login.html");
+		return;
+	}
+
+	document.querySelectorAll("[data-sign-out]").forEach((button) => button.addEventListener("click", signCoachOut));
+	document.querySelector("#dash-reset-all").addEventListener("click", () => {
+		if (!confirm("Reset the whole website to the original version? All coaches, FAQ and text changes will be lost.")) return;
+		try { localStorage.removeItem(DATA_KEY); } catch { /* storage blocked */ }
+		renderCoaches();
+		renderFaq();
+		renderPages();
+	});
+
+	/* --- Coaches --- */
+	const coachList = document.querySelector("#coach-admin-list");
+	const dialog = document.querySelector("#coach-form-dialog");
+	const form = document.querySelector("#coach-form");
+	const formTitle = document.querySelector("#coach-form-title");
+	const photoInput = form.querySelector("#cf-photo");
+	const photoPreview = form.querySelector(".dash-photo-preview");
+	const photoRemove = form.querySelector("#cf-photo-remove");
+	const formStatus = form.querySelector(".login-status");
+	let editingIndex = -1;  // -1 = adding a new coach
+	let photo = "";
+
+	const lines = (text) => text.split("\n").map((line) => line.trim()).filter(Boolean);
+	const commas = (text) => text.split(",").map((item) => item.trim()).filter(Boolean);
+
+	function saveCoaches(coaches) {
+		const data = loadSiteData();
+		data.coaches = coaches;
+		return saveSiteData(data);
+	}
+
+	function renderCoaches() {
+		const coaches = getCoaches();
+		document.querySelector("#coach-count").textContent = `${coaches.length} coach${coaches.length === 1 ? "" : "es"}`;
+		if (!coaches.length) {
+			coachList.innerHTML = '<li class="dash-empty">No coaches yet. Use “Add coach” to add one.</li>';
+			return;
+		}
+		coachList.innerHTML = coaches.map((coach, index) => `
+			<li class="dash-coach">
+				<div class="dash-coach-photo">${coachPhotoHtml(coach)}</div>
+				<div class="dash-coach-text">
+					<p class="dash-coach-role">${escapeHtml(coach.role) || "No role"}</p>
+					<p class="dash-coach-name">${escapeHtml(coach.name)}</p>
+				</div>
+				<div class="dash-coach-actions">
+					<button type="button" class="dash-icon-button" data-move="-1" data-index="${index}" aria-label="Move ${escapeHtml(coach.name)} up" ${index === 0 ? "disabled" : ""}>&uarr;</button>
+					<button type="button" class="dash-icon-button" data-move="1" data-index="${index}" aria-label="Move ${escapeHtml(coach.name)} down" ${index === coaches.length - 1 ? "disabled" : ""}>&darr;</button>
+					<button type="button" class="dash-button dash-button-small" data-edit="${index}">Edit</button>
+					<button type="button" class="dash-button dash-button-small dash-button-danger" data-remove="${index}">Remove</button>
+				</div>
+			</li>`).join("");
+	}
+
+	function setPhoto(value) {
+		photo = value;
+		photoPreview.innerHTML = coachPhotoHtml({ photo, name: form.elements.name.value });
+		photoRemove.hidden = !photo;
+	}
+
+	function openCoachForm(index) {
+		editingIndex = index;
+		const coach = index >= 0 ? getCoaches()[index] : {};
+		formTitle.textContent = index >= 0 ? `Edit ${coach.name}` : "Add a coach";
+		form.elements.name.value = coach.name || "";
+		form.elements.role.value = coach.role || "";
+		form.elements.bio.value = coach.bio || "";
+		form.elements.tags.value = (coach.tags || []).join(", ");
+		form.elements.profile.value = coach.profile || "";
+		form.elements.qualifications.value = (coach.qualifications || []).join("\n");
+		form.elements.experience.value = (coach.experience || []).join("\n");
+		photoInput.value = "";
+		formStatus.textContent = "";
+		form.elements.name.removeAttribute("aria-invalid");
+		setPhoto(coach.photo || "");
+		dialog.showModal();
+		form.elements.name.focus();
+	}
+
+	// Shrink uploaded photos so they fit in the browser's storage.
+	photoInput.addEventListener("change", () => {
+		const file = photoInput.files[0];
+		if (!file) return;
+		const reader = new FileReader();
+		reader.onload = () => {
+			const img = new Image();
+			img.onload = () => {
+				const scale = Math.min(1, 600 / Math.max(img.width, img.height));
+				const canvas = document.createElement("canvas");
+				canvas.width = Math.round(img.width * scale);
+				canvas.height = Math.round(img.height * scale);
+				canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+				setPhoto(canvas.toDataURL("image/jpeg", 0.82));
+			};
+			img.onerror = () => { formStatus.textContent = "That file couldn't be read as an image. Please try a JPG, PNG or WebP."; };
+			img.src = reader.result;
+		};
+		reader.readAsDataURL(file);
+	});
+	photoRemove.addEventListener("click", () => {
+		photoInput.value = "";
+		setPhoto("");
+	});
+
+	form.addEventListener("submit", (event) => {
+		event.preventDefault();
+		const name = form.elements.name.value.trim();
+		if (!name) {
+			form.elements.name.setAttribute("aria-invalid", "true");
+			formStatus.textContent = "Please enter the coach's name.";
+			form.elements.name.focus();
+			return;
+		}
+		const coach = {
+			name,
+			role: form.elements.role.value.trim().toUpperCase(),
+			photo,
+			bio: form.elements.bio.value.trim(),
+			tags: commas(form.elements.tags.value),
+			profile: form.elements.profile.value.trim(),
+			qualifications: lines(form.elements.qualifications.value),
+			experience: lines(form.elements.experience.value),
+		};
+		const coaches = [...getCoaches()];
+		if (editingIndex >= 0) coaches[editingIndex] = coach;
+		else coaches.push(coach);
+		if (saveCoaches(coaches)) {
+			dialog.close();
+			renderCoaches();
+		}
+	});
+	form.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+	closeOnBackdropClick(dialog);
+
+	document.querySelector("#coach-add").addEventListener("click", () => openCoachForm(-1));
+	coachList.addEventListener("click", (event) => {
+		const button = event.target.closest("button");
+		if (!button) return;
+		const coaches = [...getCoaches()];
+		if (button.dataset.edit) openCoachForm(Number(button.dataset.edit));
+		if (button.dataset.remove) {
+			const index = Number(button.dataset.remove);
+			if (!confirm(`Remove ${coaches[index].name} from the website?`)) return;
+			coaches.splice(index, 1);
+			if (saveCoaches(coaches)) renderCoaches();
+		}
+		if (button.dataset.move) {
+			const from = Number(button.dataset.index);
+			const to = from + Number(button.dataset.move);
+			[coaches[from], coaches[to]] = [coaches[to], coaches[from]];
+			if (saveCoaches(coaches)) renderCoaches();
+		}
+	});
+
+	/* --- FAQ --- */
+	const faqList = document.querySelector("#faq-admin-list");
+	const faqStatus = document.querySelector("#faq-status");
+
+	function faqRowHtml({ question, answer }) {
+		return `
+			<li class="dash-faq">
+				<label class="login-field">
+					<span class="dash-label">Question</span>
+					<input type="text" class="dash-faq-question" value="${escapeHtml(question)}">
+				</label>
+				<label class="login-field">
+					<span class="dash-label">Answer</span>
+					<textarea class="dash-faq-answer" rows="2">${escapeHtml(answer)}</textarea>
+				</label>
+				<button type="button" class="dash-button dash-button-small dash-button-danger" data-faq-remove>Remove</button>
+			</li>`;
+	}
+	function renderFaq() {
+		faqList.innerHTML = getFaq().map(faqRowHtml).join("");
+		faqStatus.textContent = "";
+	}
+	document.querySelector("#faq-add").addEventListener("click", () => {
+		faqList.insertAdjacentHTML("beforeend", faqRowHtml({ question: "", answer: "" }));
+		faqList.lastElementChild.querySelector("input").focus();
+	});
+	faqList.addEventListener("click", (event) => {
+		if (event.target.closest("[data-faq-remove]")) event.target.closest(".dash-faq").remove();
+	});
+	document.querySelector("#faq-save").addEventListener("click", () => {
+		const faq = [...faqList.querySelectorAll(".dash-faq")]
+			.map((row) => ({
+				question: row.querySelector(".dash-faq-question").value.trim(),
+				answer: row.querySelector(".dash-faq-answer").value.trim(),
+			}))
+			.filter((item) => item.question);
+		const data = loadSiteData();
+		data.faq = faq;
+		if (saveSiteData(data)) {
+			renderFaq();
+			faqStatus.textContent = "Questions saved. They now show in the FAQ pop-up on every page.";
+		}
+	});
+
+	/* --- Page text --- */
+	const pageList = document.querySelector("#page-admin-list");
+	function renderPages() {
+		pageList.innerHTML = EDITABLE_PAGES.map(({ file, name }) => {
+			const count = countPageEdits(file);
+			return `
+				<li class="dash-page-row">
+					<div>
+						<p class="dash-coach-name">${name}</p>
+						<p class="dash-page-meta">${count ? `${count} edited text block${count === 1 ? "" : "s"}` : "Original text"}</p>
+					</div>
+					<div class="dash-coach-actions">
+						<a class="dash-button dash-button-small" href="${file}?edit=1">Edit text</a>
+						${count ? `<button type="button" class="dash-button dash-button-small dash-button-danger" data-page-reset="${file}">Restore original</button>` : ""}
+					</div>
+				</li>`;
+		}).join("");
+	}
+	pageList.addEventListener("click", (event) => {
+		const button = event.target.closest("[data-page-reset]");
+		if (!button || !confirm("Put all the text on this page back to the original?")) return;
+		resetPageEdits(button.dataset.pageReset);
+		renderPages();
+	});
+
+	renderCoaches();
+	renderFaq();
+	renderPages();
+}
+
+
 /* ---------- Start everything ---------- */
+applyPageEdits();   // first, so the sections below copy the edited text
+initCoachList();    // before initCoachDialogs, which needs the cards
 initPlayerDialog();
 document.querySelectorAll(".feature-showcase").forEach(initFeatureShowcase);
 initScrolling();
@@ -525,3 +1030,5 @@ initMiniHeader();
 initCoachDialogs();
 initPhoneMenu();
 initCoachLogin();
+initCoachBar();
+initDashboard();

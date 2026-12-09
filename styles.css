@@ -17,6 +17,8 @@
      13. Compact sticky header – every page
      14. Coaches page
      15. Coach login page (+ the footer's "Coach login" link)
+     16. Membership page
+     17. Coach dashboard, coach bar and page text editing
 
    SCREEN SIZES: each section ends with its own "@media (max-width: …)"
    rules. 1000px = small laptops/tablets, 900px = tablets,
@@ -3081,5 +3083,500 @@ a.contact-detail-value:focus-visible{
     }
     .membership-card:hover{
         transform: none;
+    }
+}
+
+
+/* ---------- 17. Coach dashboard, coach bar and page text editing ----------
+   dashboard.html reuses the login page's fields (.login-field) and
+   status box (.login-status). The coach bar and edit-mode outlines only
+   appear for signed-in coaches (script.js sections 11–13). */
+
+/* Demo login details on the login page */
+.login-demo{
+    margin-top: 22px;
+    padding: 14px 16px;
+    border: 1px dashed rgba(218, 165, 32, 0.55);
+    border-radius: 8px;
+    background: rgba(218, 165, 32, 0.06);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+.login-demo p{
+    margin: 0;
+}
+.login-demo .login-demo-title{
+    margin-bottom: 4px;
+    color: var(--gold);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+.login-demo code{
+    color: var(--cream);
+    font-size: 0.92rem;
+}
+
+/* Dashboard layout */
+.dash-page{
+    box-sizing: border-box;
+    min-height: calc(100vh - 96px);
+    padding: clamp(32px, 5vw, 64px) 16px clamp(64px, 8vw, 96px);
+    background: var(--bg-page);
+}
+.dash-inner{
+    width: min(960px, 100%);
+    margin: 0 auto;
+    display: grid;
+    gap: 24px;
+}
+.dash-top{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+.dash-top h2{
+    margin: 0;
+    color: var(--cream);
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    line-height: 1.1;
+}
+.dash-top-actions{
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.dash-note{
+    margin: 0;
+}
+.dash-panel{
+    padding: clamp(20px, 3vw, 32px);
+    border: 1px solid rgba(218, 165, 32, 0.35);
+    border-radius: 16px;
+    background: var(--card-gradient);
+}
+.dash-panel-danger{
+    border-color: rgba(224, 104, 94, 0.4);
+}
+.dash-panel-head{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.dash-panel-head h3{
+    margin: 0;
+    color: var(--cream);
+    font-size: 1.4rem;
+}
+.dash-panel-head p{
+    margin: 6px 0 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+.dash-count{
+    margin-left: 8px;
+    color: var(--gold);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+.dash-panel-foot{
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 18px;
+}
+.dash-saved{
+    margin: 0 auto 0 0;
+    color: var(--gold-pale);
+    font-size: 0.9rem;
+}
+
+/* Buttons */
+.dash-button{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: 1px solid var(--gold-light);
+    border-radius: 8px;
+    background: var(--gold-light);
+    color: #111;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.dash-button:hover,
+.dash-button:focus-visible{
+    background: var(--gold-hover);
+    border-color: var(--gold-hover);
+}
+.dash-button:focus-visible,
+.dash-icon-button:focus-visible{
+    outline: 2px solid var(--cream);
+    outline-offset: 2px;
+}
+.dash-button-ghost{
+    background: transparent;
+    color: var(--gold-light);
+}
+.dash-button-ghost:hover,
+.dash-button-ghost:focus-visible{
+    background: rgba(218, 165, 32, 0.12);
+    border-color: var(--gold-light);
+}
+.dash-button-danger{
+    border-color: rgba(224, 104, 94, 0.6);
+    background: transparent;
+    color: #f0a39b;
+}
+.dash-button-danger:hover,
+.dash-button-danger:focus-visible{
+    border-color: #e0685e;
+    background: rgba(224, 104, 94, 0.14);
+}
+.dash-button-small{
+    padding: 7px 12px;
+    font-size: 0.72rem;
+}
+.dash-icon-button{
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(218, 165, 32, 0.4);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--gold-light);
+    font: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+}
+.dash-icon-button:hover:not(:disabled){
+    background: rgba(218, 165, 32, 0.12);
+}
+.dash-icon-button:disabled{
+    opacity: 0.3;
+    cursor: default;
+}
+
+/* Lists of coaches / pages / questions */
+.dash-list{
+    display: grid;
+    gap: 10px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.dash-coach,
+.dash-page-row{
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.25);
+}
+.dash-page-row{
+    justify-content: space-between;
+}
+.dash-coach-photo{
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    overflow: hidden;
+    border: 1px solid rgba(218, 165, 32, 0.35);
+    border-radius: 10px;
+    background: var(--card-gradient);
+}
+.dash-coach-photo img{
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.dash-coach-photo .media-placeholder svg{
+    width: 28px;
+    height: 28px;
+}
+.dash-coach-photo .media-placeholder span{
+    display: none;
+}
+.dash-coach-text{
+    flex: 1;
+    min-width: 0;
+}
+.dash-coach-role,
+.dash-page-meta{
+    margin: 0 0 2px;
+    color: var(--gold);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+}
+.dash-page-meta{
+    margin: 4px 0 0;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+}
+.dash-coach-name{
+    margin: 0;
+    color: var(--cream);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+.dash-coach-actions{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+.dash-empty{
+    padding: 16px;
+    color: var(--text-muted);
+}
+.dash-faq{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+    align-items: end;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.25);
+}
+.dash-label{
+    color: var(--gold-pale);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+.dash-hint{
+    color: var(--text-muted);
+    font-weight: 400;
+    letter-spacing: 0;
+}
+/* Textareas look like the login inputs */
+.login-field textarea{
+    box-sizing: border-box;
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid rgba(218, 165, 32, 0.35);
+    border-radius: 8px;
+    background: #161514;
+    color: var(--cream);
+    font: inherit;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    resize: vertical;
+}
+.login-field textarea:focus{
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(218, 165, 32, 0.22);
+}
+
+/* Add / edit coach pop-up */
+.player-dialog.dash-dialog{
+    width: min(720px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+}
+.dash-form{
+    margin: 0;
+    padding: clamp(20px, 4vw, 32px);
+}
+.dash-form h2{
+    margin: 0;
+    color: var(--cream);
+    font-size: 1.6rem;
+}
+.dash-form-grid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+.dash-form-actions{
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+.dash-photo{
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.dash-photo-preview{
+    flex-shrink: 0;
+    width: 80px;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: 1px solid rgba(218, 165, 32, 0.35);
+    border-radius: 10px;
+    background: var(--card-gradient);
+}
+.dash-photo-preview img{
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.dash-photo-preview .media-placeholder svg{
+    width: 32px;
+    height: 32px;
+}
+.dash-photo-preview .media-placeholder span{
+    display: none;
+}
+.dash-photo-controls{
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+.dash-photo-controls[hidden],
+.dash-photo-controls [hidden]{
+    display: none;
+}
+
+/* Coach bar: bottom-left on every page while a coach is signed in
+   (the FAQ button sits bottom-right) */
+.coach-bar{
+    position: fixed;
+    z-index: 30;
+    left: 16px;
+    bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: calc(100vw - 120px);
+    padding: 8px 10px 8px 14px;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    background: rgba(23, 22, 21, 0.96);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    flex-wrap: wrap;
+}
+.coach-bar-label{
+    color: var(--gold);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+}
+.coach-bar-view,
+.coach-bar-edit{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.coach-bar-edit,
+.coach-bar.is-editing .coach-bar-view{
+    display: none;
+}
+.coach-bar.is-editing .coach-bar-edit{
+    display: flex;
+}
+.coach-bar-hint{
+    margin-right: 4px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+.coach-bar-button{
+    padding: 7px 12px;
+    border: 1px solid rgba(218, 165, 32, 0.45);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--gold-light);
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+}
+.coach-bar-button:hover,
+.coach-bar-button:focus-visible{
+    background: rgba(218, 165, 32, 0.14);
+}
+.coach-bar-primary{
+    border-color: var(--gold-light);
+    background: var(--gold-light);
+    color: #111;
+}
+.coach-bar-primary:hover,
+.coach-bar-primary:focus-visible{
+    background: var(--gold-hover);
+}
+.coach-bar-danger{
+    border-color: rgba(224, 104, 94, 0.6);
+    color: #f0a39b;
+}
+
+/* Edit mode: dashed outline around every piece of text that can change */
+body.is-editing [contenteditable="true"]{
+    outline: 1px dashed rgba(218, 165, 32, 0.6);
+    outline-offset: 4px;
+    cursor: text;
+}
+body.is-editing [contenteditable="true"]:hover{
+    outline-color: var(--gold-light);
+}
+body.is-editing [contenteditable="true"]:focus{
+    outline: 2px solid var(--gold);
+    background: rgba(218, 165, 32, 0.1);
+}
+/* Home page: show the feature summaries in place so they can be edited */
+body.is-editing .feature-summary{
+    display: block;
+}
+
+@media (max-width: 700px){
+    .dash-form-grid,
+    .dash-faq{
+        grid-template-columns: 1fr;
+    }
+    .dash-faq [data-faq-remove]{
+        justify-self: start;
+    }
+    .dash-coach{
+        flex-wrap: wrap;
+    }
+    .dash-coach-actions{
+        width: 100%;
+        justify-content: flex-start;
+    }
+    .dash-page-row{
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .coach-bar{
+        left: 8px;
+        bottom: 8px;
+        max-width: calc(100vw - 96px);
+    }
+    .coach-bar-hint{
+        display: none;
+    }
+}
+@media (prefers-reduced-motion: reduce){
+    .dash-button{
+        transition: none;
     }
 }
