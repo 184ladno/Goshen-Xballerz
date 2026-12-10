@@ -270,7 +270,7 @@ body{
 .navbar{
     position: relative;
     box-sizing: border-box;
-    min-height: clamp(420px, 76vh, 620px);
+    min-height: clamp(400px, 76vh, 620px);
     padding: clamp(40px, 8vw, 120px);
     display: flex;
     flex-direction: column;
