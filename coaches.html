@@ -78,8 +78,8 @@
             </svg>
 
             <!-- Coaching team. Each card opens a pop-up with the coach's full profile.
-                 To add a coach, copy a whole <li class="team-card"> block (including its
-                 hidden "team-profile" part, which is the pop-up content). -->
+                 The cards are built by script.js (section 10) from the COACHES list in
+                 its Settings, or from the list edited in the coach dashboard. -->
             <section class="team" aria-labelledby="team-title">
                 <div class="team-inner">
                     <div class="team-intro">
@@ -87,164 +87,7 @@
                         <h2 id="team-title">Our coaching team</h2>
                         <p>[One line about the team.]</p>
                     </div>
-                    <ul class="team-list">
-                        <li class="team-card">
-                            <figure class="team-photo">
-                                <!-- Replace with: <img src="images/gareth.jpg" alt="Photo of Gareth"> -->
-                                <div class="media-placeholder" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" focusable="false"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.2c-4.4 0-8 2.3-8 5.2V21h16v-1.6c0-2.9-3.6-5.2-8-5.2z"/></svg>
-                                    <span>Photo of Gareth</span>
-                                </div>
-                            </figure>
-                            <div class="team-copy">
-                                <p class="feature-eyebrow">HEAD COACH / FOUNDER</p>
-                                <h3>Gareth</h3>
-                                <p>[Short bio: one or two lines about Gareth.]</p>
-                                <ul class="team-tags" aria-label="Specialisms">
-                                    <li>[Specialism]</li>
-                                    <li>[Specialism]</li>
-                                </ul>
-                                <button class="team-profile-button" type="button" aria-haspopup="dialog">View profile<span aria-hidden="true">+</span></button>
-                            </div>
-                            <!-- Pop-up content: shown when the card is clicked -->
-                            <div class="team-profile" hidden>
-                                <p>[Longer bio for the pop-up: Gareth's background, why he started Goshen XBallerz and his coaching philosophy.]</p>
-                                <div class="coach-details">
-                                    <div class="coach-detail">
-                                        <h3>Qualifications</h3>
-                                        <ul>
-                                            <li>[Qualification]</li>
-                                            <li>[Qualification]</li>
-                                        </ul>
-                                    </div>
-                                    <div class="coach-detail">
-                                        <h3>Experience</h3>
-                                        <ul>
-                                            <li>[Experience]</li>
-                                            <li>[Experience]</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                        </li>
-                        <li class="team-card">
-                            <figure class="team-photo">
-                                <!-- Replace with: <img src="images/coach-1.jpg" alt="Coach photo"> -->
-                                <div class="media-placeholder" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" focusable="false"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.2c-4.4 0-8 2.3-8 5.2V21h16v-1.6c0-2.9-3.6-5.2-8-5.2z"/></svg>
-                                    <span>Coach photo</span>
-                                </div>
-                            </figure>
-                            <div class="team-copy">
-                                <p class="feature-eyebrow">[ROLE]</p>
-                                <h3>[Coach name]</h3>
-                                <p>[Short bio: background and what they focus on in sessions.]</p>
-                                <ul class="team-tags" aria-label="Specialisms">
-                                    <li>[Specialism]</li>
-                                    <li>[Specialism]</li>
-                                </ul>
-                                <button class="team-profile-button" type="button" aria-haspopup="dialog">View profile<span aria-hidden="true">+</span></button>
-                            </div>
-                            <!-- Pop-up content: shown when the card is clicked -->
-                            <div class="team-profile" hidden>
-                                <p>[Longer bio for the pop-up: the coach's background, playing/coaching history and what players can expect from their sessions.]</p>
-                                <div class="coach-details">
-                                    <div class="coach-detail">
-                                        <h3>Qualifications</h3>
-                                        <ul>
-                                            <li>[Qualification]</li>
-                                            <li>[Qualification]</li>
-                                        </ul>
-                                    </div>
-                                    <div class="coach-detail">
-                                        <h3>Experience</h3>
-                                        <ul>
-                                            <li>[Experience]</li>
-                                            <li>[Experience]</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                        </li>
-                        <li class="team-card">
-                            <figure class="team-photo">
-                                <!-- Replace with: <img src="images/coach-2.jpg" alt="Coach photo"> -->
-                                <div class="media-placeholder" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" focusable="false"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.2c-4.4 0-8 2.3-8 5.2V21h16v-1.6c0-2.9-3.6-5.2-8-5.2z"/></svg>
-                                    <span>Coach photo</span>
-                                </div>
-                            </figure>
-                            <div class="team-copy">
-                                <p class="feature-eyebrow">[ROLE]</p>
-                                <h3>[Coach name]</h3>
-                                <p>[Short bio: background and what they focus on in sessions.]</p>
-                                <ul class="team-tags" aria-label="Specialisms">
-                                    <li>[Specialism]</li>
-                                    <li>[Specialism]</li>
-                                </ul>
-                                <button class="team-profile-button" type="button" aria-haspopup="dialog">View profile<span aria-hidden="true">+</span></button>
-                            </div>
-                            <!-- Pop-up content: shown when the card is clicked -->
-                            <div class="team-profile" hidden>
-                                <p>[Longer bio for the pop-up: the coach's background, playing/coaching history and what players can expect from their sessions.]</p>
-                                <div class="coach-details">
-                                    <div class="coach-detail">
-                                        <h3>Qualifications</h3>
-                                        <ul>
-                                            <li>[Qualification]</li>
-                                            <li>[Qualification]</li>
-                                        </ul>
-                                    </div>
-                                    <div class="coach-detail">
-                                        <h3>Experience</h3>
-                                        <ul>
-                                            <li>[Experience]</li>
-                                            <li>[Experience]</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                        </li>
-                        <li class="team-card">
-                            <figure class="team-photo">
-                                <!-- Replace with: <img src="images/coach-3.jpg" alt="Coach photo"> -->
-                                <div class="media-placeholder" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" focusable="false"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.2c-4.4 0-8 2.3-8 5.2V21h16v-1.6c0-2.9-3.6-5.2-8-5.2z"/></svg>
-                                    <span>Coach photo</span>
-                                </div>
-                            </figure>
-                            <div class="team-copy">
-                                <p class="feature-eyebrow">[ROLE]</p>
-                                <h3>[Coach name]</h3>
-                                <p>[Short bio: background and what they focus on in sessions.]</p>
-                                <ul class="team-tags" aria-label="Specialisms">
-                                    <li>[Specialism]</li>
-                                    <li>[Specialism]</li>
-                                </ul>
-                                <button class="team-profile-button" type="button" aria-haspopup="dialog">View profile<span aria-hidden="true">+</span></button>
-                            </div>
-                            <!-- Pop-up content: shown when the card is clicked -->
-                            <div class="team-profile" hidden>
-                                <p>[Longer bio for the pop-up: the coach's background, playing/coaching history and what players can expect from their sessions.]</p>
-                                <div class="coach-details">
-                                    <div class="coach-detail">
-                                        <h3>Qualifications</h3>
-                                        <ul>
-                                            <li>[Qualification]</li>
-                                            <li>[Qualification]</li>
-                                        </ul>
-                                    </div>
-                                    <div class="coach-detail">
-                                        <h3>Experience</h3>
-                                        <ul>
-                                            <li>[Experience]</li>
-                                            <li>[Experience]</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                        </li>
-                    </ul>
+                    <ul class="team-list"></ul>
                 </div>
             </section>
 
@@ -317,6 +160,10 @@
                     <li><a href="camps.html">Camps</a></li>
                     <li><a href="membership.html">Membership</a></li>
                     <li><a href="contact.html">Contact</a></li>
+                    <li class="footer-login"><a href="coach-login.html">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 9V7A5 5 0 0 0 7 7v2a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zM9 7a3 3 0 0 1 6 0v2H9V7zm4 9.7V18h-2v-1.3a2 2 0 1 1 2 0z"/></svg>
+                        Coach login
+                    </a></li>
                 </ul>
             </nav>
             <p class="footer-copy">&copy; <span class="footer-year">2026</span> Goshen XBallerz. All rights reserved.</p>

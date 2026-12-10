@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coach login | Goshen XBallerz</title>
+    <meta name="robots" content="noindex"> <!-- keep this private page out of search results -->
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script> <!-- all interactive features (pop-ups, FAQ, form…) -->
+</head>
+<body class="login-body">
+    <!-- ===================== HEADER =====================
+         The same header is copied into every page (index, about, coaches,
+         contact). If you change a menu link or button, change it in ALL
+         pages. aria-current="page" marks the page you're on (gold underline). -->
+    <header class="header">
+        <button class="home-btn" type="button" aria-label="Go to home page" onclick="window.location.href='index.html'">
+        <img src="images/logo.webp" alt="Goshen XBallerz logo" class="logo">
+        </button>
+        <div class="header-brand">
+            <h1 class="site-title">GOSHEN XBALLERZ</h1>
+            <p>DEVELOPING PLAYERS FOR A BRIGHTER GAME.</p>
+        </div>
+        <nav aria-label="Main navigation">
+            <ul>
+                <li><a href="index.html">HOME</a></li>
+                <li><a href="about.html">ABOUT</a></li>
+                <li><a href="coaches.html">COACHES</a></li>
+                <li><a href="coaching.html">COACHING</a></li>
+                <li><a href="camps.html">CAMPS</a></li>
+                <li><a href="contact.html">CONTACT</a></li>
+            </ul>
+        </nav>
+        <div class="header-actions">
+            <a class="header-button" href="membership.html">
+                Membership
+                <span class="header-button-arrow"><img src="images/icon-arrow.webp" alt=""></span>
+            </a>
+            <a class="header-button header-button-primary" href="contact.html">
+                Book Coaching
+                <span class="header-button-arrow"><img src="images/icon-arrow.webp" alt=""></span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ===================== PAGE CONTENT ===================== -->
+    <!-- ===================== COACH LOGIN =====================
+         DEMO login: the email/password are checked in the browser against
+         DEMO_LOGIN in script.js (section 9), then the dashboard opens. -->
+    <main class="login-page">
+        <div class="login-card">
+            <!-- Left: branded panel with the player -->
+            <div class="login-art" aria-hidden="true">
+                <img class="login-art-logo" src="images/logo.webp" alt="">
+                <p class="login-art-kicker">COACHES AREA</p>
+                <p class="login-art-title">Train <span>&middot;</span> Believe <span>&middot;</span> Achieve</p>
+            </div>
+
+            <!-- Right: sign-in form -->
+            <div class="login-panel">
+                <p class="feature-eyebrow login-eyebrow">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 9V7A5 5 0 0 0 7 7v2a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zM9 7a3 3 0 0 1 6 0v2H9V7zm4 9.7V18h-2v-1.3a2 2 0 1 1 2 0z"/></svg>
+                    COACHES ONLY
+                </p>
+                <h2 id="login-title">Welcome back, coach</h2>
+                <p class="login-lead">Sign in to see your sessions, players and notes.</p>
+
+                <form class="login-form" id="login-form" aria-labelledby="login-title" novalidate>
+                    <div class="login-field">
+                        <label for="login-email">Email</label>
+                        <input id="login-email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+                    </div>
+                    <div class="login-field">
+                        <div class="login-label-row">
+                            <label for="login-password">Password</label>
+                            <a class="login-link" href="contact.html">Forgot password?</a>
+                        </div>
+                        <div class="login-password">
+                            <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+                            <button class="login-show" type="button" aria-controls="login-password" aria-pressed="false">Show</button>
+                        </div>
+                    </div>
+                    <label class="login-remember">
+                        <input type="checkbox" name="remember">
+                        <span>Remember me on this device</span>
+                    </label>
+                    <p class="login-status" role="status" aria-live="polite"></p>
+                    <button class="login-submit" type="submit">
+                        Sign in
+                        <span class="login-submit-arrow" aria-hidden="true"></span>
+                    </button>
+                </form>
+
+                <div class="login-demo">
+                    <p class="login-demo-title">Demo login</p>
+                    <p>Email: <code>coach@goshenxballerz.co.uk</code><br>Password: <code>Goshen2026</code></p>
+                </div>
+
+                <p class="login-help">Not a coach? <a class="login-link" href="contact.html">Contact us</a> to book a session.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-top">
+                <a class="footer-brand" href="index.html" aria-label="Goshen XBallerz home">
+                    <img src="images/logo.webp" alt="" class="footer-logo">
+                    <span>
+                        <span class="footer-name">GOSHEN XBALLERZ</span>
+                        <span class="footer-tagline">Developing players for a brighter game.</span>
+                    </span>
+                </a>
+                <!-- Replace each href="#" with the club's real profile URL -->
+                <ul class="footer-social" aria-label="Social media">
+                    <li>
+                        <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Goshen XBallerz on YouTube">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z" fill-rule="evenodd"/></svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Goshen XBallerz on LinkedIn">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.4 2H3.6A1.6 1.6 0 0 0 2 3.6v16.8A1.6 1.6 0 0 0 3.6 22h16.8a1.6 1.6 0 0 0 1.6-1.6V3.6A1.6 1.6 0 0 0 20.4 2zM8 19H5V9.5h3V19zM6.5 8.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4zM19 19h-3v-4.6c0-1.1 0-2.5-1.5-2.5s-1.7 1.1-1.7 2.4V19h-3V9.5h2.9v1.3a3.2 3.2 0 0 1 2.9-1.6c3.1 0 3.6 2 3.6 4.7V19z" fill-rule="evenodd"/></svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Goshen XBallerz on Facebook">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.2A21 21 0 0 0 14.6 2C12.2 2 10.6 3.5 10.6 6.1v2.4H8V12h2.6v10H14V12h2.7l.4-3.5H14z"/></svg>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <ul>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="coaching.html">Coaching</a></li>
+                    <li><a href="coaches.html">Coaches</a></li>
+                    <li><a href="camps.html">Camps</a></li>
+                    <li><a href="membership.html">Membership</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li class="footer-login"><a href="coach-login.html">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 9V7A5 5 0 0 0 7 7v2a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zM9 7a3 3 0 0 1 6 0v2H9V7zm4 9.7V18h-2v-1.3a2 2 0 1 1 2 0z"/></svg>
+                        Coach login
+                    </a></li>
+                </ul>
+            </nav>
+            <p class="footer-copy">&copy; <span class="footer-year">2026</span> Goshen XBallerz. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
