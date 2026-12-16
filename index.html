@@ -45,15 +45,19 @@
     <!-- ===================== PAGE CONTENT ===================== -->
     <main class="navbar">
         <div class="title">
-            <h1>Football is won</h1>
-            <h2>in the mind</h2>
-            <p>Focused football coaching for every stage of development.</p>
-            <p>Practical, positive and tailored to help players grow.</p>
+            <p class="hero-badge"><img src="images/logo.webp" alt=""> FOOTBALL COACHES</p>
+            <h1>Develop your game.<span class="hero-gold">Build your confidence.</span>Own the pitch.</h1>
+            <p>We are qualified football coaches for young players.</p>
+            <a class="header-button header-button-primary hero-cta" href="contact.html">
+                Book a Coaching Session
+                <span class="header-button-arrow"><img src="images/icon-arrow.webp" alt=""></span>
+            </a>
         </div>
         <div class="description">
-            <p><img src="images/icon-individual-attention.webp" alt="Individual Attention"> INDIVIDUAL ATTENTION</p>
-            <p><img src="images/icon-game-development.webp" alt="Real Game Development"> REAL GAME DEVELOPMENT</p>
-            <p><img src="images/icon-mindset.webp" alt="Skills, Mindset and Confidence"> SKILLS, MINDSET AND CONFIDENCE </p>
+            <!-- The three points under the hero button (icons are inline SVG, coloured gold by CSS) -->
+            <p><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1 1.7V7zm10 0v2.7A2 2 0 0 0 18 8V7h-1z"/></svg> Expert Coaches</p>
+            <p><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h3v-6H3v6zm5 0h3V10H8v10zm5 0h3V6h-3v14zm5 0h3V2h-3v18z"/></svg> Player Development</p>
+            <p><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3z"/></svg> Safe &amp; Supportive Environment</p>
         </div>
         <button class="hero-player" type="button" aria-label="Learn about the Goshen XBallerz player" aria-haspopup="dialog" aria-controls="player-dialog">
             <img src="images/hero-player.webp" alt="">
@@ -91,62 +95,62 @@
                 <path d="M420 2980 C 520 2860, 600 2900, 700 2780" stroke-width="1" opacity="0.25"/>
             </g>
         </svg>
-    <section class="coach-intro" aria-labelledby="coach-title">
-        <div class="coach-inner">
-            <div class="coach-media">
-                <figure class="coach-photo">
-                    <!-- Replace this placeholder with: <img src="images/gareth.jpg" alt="Gareth, head coach at Goshen XBallerz"> -->
-                    <div class="coach-photo-placeholder" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" focusable="false"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.2c-4.4 0-8 2.3-8 5.2V21h16v-1.6c0-2.9-3.6-5.2-8-5.2z"/></svg>
-                        <span>Photo of Gareth</span>
-                    </div>
-                </figure>
-                <p class="coach-motto">Train<span class="coach-motto-dot" aria-hidden="true"></span>Believe<span class="coach-motto-dot" aria-hidden="true"></span>Achieve</p>
-            </div>
-            <div class="coach-copy">
-                <p class="feature-eyebrow">HEAD COACH / FOUNDER OF GOSHEN XBALLERZ</p>
-                <h2 id="coach-title">Meet Gareth</h2>
-                <p class="coach-lead">[Short introduction to Gareth and his coaching philosophy.]</p>
-                <div class="coach-details">
-                    <div class="coach-detail">
-                        <h3>Qualifications</h3>
-                        <ul>
-                            <li>[Qualification]</li>
-                            <li>[Qualification]</li>
-                            <li>[Qualification]</li>
-                        </ul>
-                    </div>
-                    <div class="coach-detail">
-                        <h3>Experience</h3>
-                        <ul>
-                            <li>[Experience]</li>
-                            <li>[Experience]</li>
-                            <li>[Experience]</li>
-                        </ul>
-                    </div>
-                </div>
+    <!-- =====================================================================
+         HOME PAGE SECTIONS (in this order):
+           1. Intro: football coaching headline, description and video
+           2. Our coaching programmes (scroll section)
+           3. Who we coach
+           4. Why Goshen XBallerz?
+           5. Meet our coaches
+           6. Player development (photos, video, testimonial, progress)
+           7. Membership
+           8. Book your first session + reviews
+         Everything in [square brackets] is placeholder text to replace.
+         ===================================================================== -->
+
+    <!-- 1. INTRO – styles: "7a. Home intro" in styles.css -->
+    <section class="what-we-do" aria-labelledby="what-we-do-title">
+        <div class="what-we-do-inner">
+            <div class="what-we-do-copy">
+                <p class="feature-eyebrow">FOOTBALL COACHING</p>
+                <h2 id="what-we-do-title">Football coaching that builds complete players</h2>
+                <p class="what-we-do-lead">[Short description: what Goshen XBallerz offers, who it is for and what players get from it.]</p>
                 <div class="coach-actions">
-                    <a class="header-button header-button-primary coach-button" href="#reviews">
-                        Read reviews
+                    <a class="header-button header-button-primary coach-button" href="contact.html">
+                        Book a session
                         <span class="header-button-arrow coach-button-arrow"><img src="images/icon-arrow.webp" alt=""></span>
                     </a>
-                    <a class="header-button coach-button" href="coaches.html">
-                        Our coaches
+                    <a class="header-button coach-button" href="#programmes">
+                        Our programmes
                         <span class="header-button-arrow"><img src="images/icon-arrow.webp" alt=""></span>
                     </a>
                 </div>
             </div>
+            <div class="what-we-do-video">
+                <div class="video-frame">
+                    <!-- Replace the placeholder below with ONE of these:
+                         YouTube:  <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="Describe the video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                         Own file: <video src="videos/your-video.mp4" controls playsinline poster="images/your-poster.jpg"></video> -->
+                    <div class="media-placeholder" aria-hidden="true">
+                        <span class="video-play"></span>
+                        <span>Video</span>
+                    </div>
+                </div>
+                <p class="video-lead">[One line describing the video.]</p>
+            </div>
         </div>
     </section>
-    <section class="content feature-showcase" aria-labelledby="features-title">
+
+    <!-- 2. OUR COACHING PROGRAMMES – scroll section ("5." in styles.css).
+         The sticky left panel is filled automatically from the articles (script.js). -->
+    <section class="content feature-showcase" id="programmes" aria-labelledby="features-title">
         <div class="feature-intro">
-            <p class="feature-eyebrow">THE GOSHEN APPROACH</p>
-            <h2 id="features-title">Built around every player</h2>
-            <p>Focused coaching that develops the person behind the player.</p>
+            <p class="feature-eyebrow">OUR COACHING PROGRAMMES</p>
+            <h2 id="features-title">Find the right programme</h2>
+            <p>[One line: every programme is built around the player's level and goals.]</p>
         </div>
         <div class="feature-layout">
-            <!-- Sticky left panel: filled automatically from the .feature-copy articles (see script.js) -->
-            <aside class="feature-visual-column" aria-label="Coaching feature details">
+            <aside class="feature-visual-column" aria-label="Coaching programme details">
                 <div class="feature-description-stage" aria-live="polite"></div>
                 <ol class="feature-progress" aria-hidden="true"></ol>
             </aside>
@@ -167,33 +171,227 @@
                         <p>Focused, high-quality sessions in a small group environment with players of similar ability.</p>
                     </div>
                 </article>
-                <article class="feature-copy" data-feature="mindset">
-                    <p class="feature-number">03 / PLAYER MINDSET</p>
-                    <h3>Mindset &amp; decision making</h3>
+                <article class="feature-copy" data-feature="technical">
+                    <p class="feature-number">03 / TECHNICAL DEVELOPMENT</p>
+                    <h3>Technical development</h3>
                     <div class="feature-summary">
-                        <img class="feature-image" src="images/feature-mindset.webp" alt="A focused player looking out over the training ground" loading="lazy" decoding="async">
-                        <p>Develop the thinking behind better decisions, composure and consistent performance.</p>
+                        <p>[Short description of the technical programme.]</p>
+                        <ol class="pathway-list">
+                            <li><strong>[Skill area, e.g. ball mastery]</strong><span>[One line about it.]</span></li>
+                            <li><strong>[Skill area, e.g. passing &amp; receiving]</strong><span>[One line about it.]</span></li>
+                            <li><strong>[Skill area, e.g. finishing]</strong><span>[One line about it.]</span></li>
+                        </ol>
                     </div>
                 </article>
-                <article class="feature-copy" data-feature="pathway">
-                    <p class="feature-number">04 / A CLEAR PLAN</p>
-                    <h3>The session pathway</h3>
+                <article class="feature-copy" data-feature="camps">
+                    <p class="feature-number">04 / HOLIDAY CAMPS</p>
+                    <h3>Camps</h3>
                     <div class="feature-summary">
-                        <p>Each session moves through three purposeful stages, helping players practise, apply and reflect.</p>
+                        <p>[Short description of the camps: when they run and what a day looks like.]</p>
                         <ol class="pathway-list">
-                            <li><strong>Technical practice</strong><span>Build and refine core skills with purposeful repetition.</span></li>
-                            <li><strong>Game-related challenges</strong><span>Apply skills in realistic, pressured situations.</span></li>
-                            <li><strong>Reflection</strong><span>Review, learn and set clear next steps.</span></li>
+                            <li><strong>[Dates / school holidays]</strong><span>[One line about it.]</span></li>
+                            <li><strong>[Ages]</strong><span>[One line about it.]</span></li>
+                            <li><strong>[What's included]</strong><span>[One line about it.]</span></li>
                         </ol>
+                        <a class="text-link" href="camps.html">See upcoming camps</a>
                     </div>
                 </article>
             </div>
         </div>
     </section>
+
+    <!-- 3. WHO WE COACH – styles: "7b. Home sections" in styles.css -->
+    <section class="home-section" aria-labelledby="who-title">
+        <div class="home-section-inner">
+            <div class="feature-intro">
+                <p class="feature-eyebrow">WHO WE COACH</p>
+                <h2 id="who-title">Every age, every ability</h2>
+                <p>[One line: we support players at every stage of their development.]</p>
+            </div>
+            <ul class="card-grid">
+                <li class="info-card">
+                    <p class="info-card-tag">[AGES 5–8]</p>
+                    <h3>Foundation</h3>
+                    <p>[Who this stage is for and what it focuses on.]</p>
+                </li>
+                <li class="info-card">
+                    <p class="info-card-tag">[AGES 9–12]</p>
+                    <h3>Development</h3>
+                    <p>[Who this stage is for and what it focuses on.]</p>
+                </li>
+                <li class="info-card">
+                    <p class="info-card-tag">[AGES 13–16]</p>
+                    <h3>Performance</h3>
+                    <p>[Who this stage is for and what it focuses on.]</p>
+                </li>
+                <li class="info-card">
+                    <p class="info-card-tag">[ALL ABILITIES]</p>
+                    <h3>Beginners to academy level</h3>
+                    <p>[How sessions are adapted for new players through to advanced players.]</p>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- 4. WHY GOSHEN XBALLERZ? -->
+    <section class="home-section" aria-labelledby="why-title">
+        <div class="home-section-inner split">
+            <div class="split-copy">
+                <p class="feature-eyebrow">WHY GOSHEN XBALLERZ?</p>
+                <h2 id="why-title">Football is won in the mind</h2>
+                <p class="split-lead">[Your coaching philosophy in two or three sentences.]</p>
+            </div>
+            <ol class="reason-list">
+                <li>
+                    <h3>Individual attention</h3>
+                    <p>[What makes your coaching different – point 1.]</p>
+                </li>
+                <li>
+                    <h3>Real game development</h3>
+                    <p>[What makes your coaching different – point 2.]</p>
+                </li>
+                <li>
+                    <h3>Skills, mindset and confidence</h3>
+                    <p>[What makes your coaching different – point 3.]</p>
+                </li>
+                <li>
+                    <h3>A clear session plan</h3>
+                    <p>Every session moves from technical practice to game-related challenges and ends with reflection.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- 5. MEET OUR COACHES – styles: "7. Meet Gareth" in styles.css -->
+    <section class="coach-intro" aria-labelledby="coaches-title">
+        <div class="home-section-inner">
+            <div class="feature-intro">
+                <p class="feature-eyebrow">MEET OUR COACHES</p>
+                <h2 id="coaches-title">The people behind every session</h2>
+                <p>[One line about the coaching team.]</p>
+            </div>
+        </div>
+        <div class="coach-inner">
+            <div class="coach-media">
+                <figure class="coach-photo">
+                    <!-- Replace this placeholder with: <img src="images/gareth.jpg" alt="Gareth, head coach at Goshen XBallerz"> -->
+                    <div class="coach-photo-placeholder" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.2c-4.4 0-8 2.3-8 5.2V21h16v-1.6c0-2.9-3.6-5.2-8-5.2z"/></svg>
+                        <span>Photo of Gareth</span>
+                    </div>
+                </figure>
+                <p class="coach-motto">Train<span class="coach-motto-dot" aria-hidden="true"></span>Believe<span class="coach-motto-dot" aria-hidden="true"></span>Achieve</p>
+            </div>
+            <div class="coach-copy">
+                <p class="feature-eyebrow">HEAD COACH / FOUNDER OF GOSHEN XBALLERZ</p>
+                <h3 class="coach-name" id="coach-title">Gareth</h3>
+                <p class="coach-lead">[Short introduction to Gareth and his coaching philosophy.]</p>
+                <div class="coach-details">
+                    <div class="coach-detail">
+                        <h4>Qualifications</h4>
+                        <ul>
+                            <li>[Qualification]</li>
+                            <li>[Qualification]</li>
+                            <li>[Qualification]</li>
+                        </ul>
+                    </div>
+                    <div class="coach-detail">
+                        <h4>Experience</h4>
+                        <ul>
+                            <li>[Experience]</li>
+                            <li>[Experience]</li>
+                            <li>[Experience]</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="coach-actions">
+                    <a class="header-button header-button-primary coach-button" href="coaches.html">
+                        Meet the full team
+                        <span class="header-button-arrow coach-button-arrow"><img src="images/icon-arrow.webp" alt=""></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. PLAYER DEVELOPMENT: training photos, a video, a testimonial and progress -->
+    <section class="home-section" aria-labelledby="development-title">
+        <div class="home-section-inner">
+            <div class="feature-intro">
+                <p class="feature-eyebrow">PLAYER DEVELOPMENT</p>
+                <h2 id="development-title">See the progress</h2>
+                <p>[One line about how players improve with Goshen XBallerz.]</p>
+            </div>
+            <div class="development-grid">
+                <div class="video-frame development-video">
+                    <!-- Replace with a YouTube <iframe> or <video> (see the intro video above) -->
+                    <div class="media-placeholder" aria-hidden="true">
+                        <span class="video-play"></span>
+                        <span>Training video</span>
+                    </div>
+                </div>
+                <figure class="story-media development-photo">
+                    <!-- Replace with: <img src="images/training-1.jpg" alt="Describe the photo"> -->
+                    <div class="media-placeholder" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false"><path d="M4 5h3l1.5-2h7L17 5h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm8 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-2a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
+                        <span>Training photo</span>
+                    </div>
+                </figure>
+                <figure class="story-media development-photo">
+                    <!-- Replace with: <img src="images/training-2.jpg" alt="Describe the photo"> -->
+                    <div class="media-placeholder" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false"><path d="M4 5h3l1.5-2h7L17 5h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm8 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-2a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
+                        <span>Training photo</span>
+                    </div>
+                </figure>
+                <div class="review-card development-testimonial">
+                    <blockquote>
+                        <p>[Testimonial about a player's progress]</p>
+                    </blockquote>
+                    <p class="review-author">[Name, relationship]</p>
+                </div>
+                <div class="info-card development-progress">
+                    <p class="info-card-tag">PROGRESS</p>
+                    <h3>[Player progress highlights]</h3>
+                    <ul class="stat-list">
+                        <li><strong>[00]</strong><span>[e.g. players coached]</span></li>
+                        <li><strong>[00]</strong><span>[e.g. sessions delivered]</span></li>
+                        <li><strong>[00]</strong><span>[e.g. players moved up a level]</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. MEMBERSHIP -->
+    <section class="home-section" aria-labelledby="home-membership-title">
+        <div class="home-section-inner split">
+            <div class="split-copy">
+                <p class="feature-eyebrow">MEMBERSHIP</p>
+                <h2 id="home-membership-title">Join the XBallerz family</h2>
+                <p class="split-lead">[What membership is and who it is for.]</p>
+                <div class="coach-actions">
+                    <a class="header-button header-button-primary coach-button" href="membership.html">
+                        Explore membership
+                        <span class="header-button-arrow coach-button-arrow"><img src="images/icon-arrow.webp" alt=""></span>
+                    </a>
+                </div>
+            </div>
+            <ul class="check-list">
+                <li><strong>[What's included – 1]</strong><span>[The benefit to the player.]</span></li>
+                <li><strong>[What's included – 2]</strong><span>[The benefit to the player.]</span></li>
+                <li><strong>[What's included – 3]</strong><span>[The benefit to the player.]</span></li>
+                <li><strong>[What's included – 4]</strong><span>[The benefit to the player.]</span></li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- 8. BOOK YOUR FIRST SESSION + REVIEWS – styles: "8. Reviews" in styles.css -->
     <section class="reviews" id="reviews" aria-labelledby="reviews-title">
         <div class="reviews-inner">
             <p class="feature-eyebrow">REVIEWS</p>
-            <h2 id="reviews-title">What players and parents say</h2>
+            <h2 id="reviews-title">Book your first session</h2>
+            <p class="reviews-lead">Hear from the players and parents who already train with us.</p>
             <!-- Replace the bracketed placeholders with real reviews -->
             <ul class="reviews-list">
                 <li class="review-card">
@@ -215,6 +413,16 @@
                     <p class="review-author">[Name, relationship]</p>
                 </li>
             </ul>
+            <div class="book-cta">
+                <div>
+                    <h3>Ready to get started?</h3>
+                    <p>[One line: what happens when you book, e.g. a first session to meet the coach and set goals.]</p>
+                </div>
+                <a class="header-button header-button-primary coach-button" href="contact.html">
+                    Book your first session
+                    <span class="header-button-arrow coach-button-arrow"><img src="images/icon-arrow.webp" alt=""></span>
+                </a>
+            </div>
         </div>
     </section>
     </div>
