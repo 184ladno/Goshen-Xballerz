@@ -13,7 +13,9 @@ Open `index.html` in a browser to view it.
 | `contact.html` | Contact page (enquiry form + phone/email details) |
 | `coach-login.html` | Coach login (demo login, see below) |
 | `dashboard.html` | Coach dashboard: add/edit/remove coaches, FAQ, page text (signed-in coaches only) |
-| `camps.html`, `coaching.html`, `membership.html` | Not built yet (empty) |
+| `camps.html` | Camps page (winter, Easter and summer camps) |
+| `membership.html` | Membership page |
+| `coaching.html` | Not built yet (empty) |
 | `styles.css` | All styling for every page. Table of contents at the top |
 | `script.js` | All interactive features. **Settings at the top** (contact email, FAQ questions) |
 | `images/` | All images, in WebP format |
@@ -25,6 +27,7 @@ Open `index.html` in a browser to view it.
 - **Change the contact email:** `script.js` → `CONTACT_EMAIL`, and the email link in `contact.html`.
 - **Change the menu, header or footer:** they are copied into every page, so edit all four `.html` files.
 - **Add a coach:** add an entry to `COACHES` in the Settings at the top of `script.js` (or use the coach dashboard).
+- **Add a camp:** in `camps.html`, copy a whole `<section class="camp-section">…</section>` block and add a link to it in `.camp-jump`.
 - **Add a story chapter:** in `about.html`, copy a whole `<article class="story-row">…</article>` block.
 - **Change the mobile layout:** each section in `styles.css` ends with `@media (max-width: 700px)` rules for phones.
 
