@@ -19,6 +19,7 @@
      15. Coach login page (+ the footer's "Coach login" link)
      16. Membership page
      17. Coach dashboard, coach bar and page text editing
+     18. Camps page
 
    SCREEN SIZES: each section ends with its own "@media (max-width: …)"
    rules. 1000px = small laptops/tablets, 900px = tablets,
@@ -3577,6 +3578,211 @@ body.is-editing .feature-summary{
 }
 @media (prefers-reduced-motion: reduce){
     .dash-button{
+        transition: none;
+    }
+}
+
+
+/* ---------- 18. Camps page ----------
+   camps.html: hero and "Places are limited" box reuse the Coaches page
+   styles (section 14). Each camp is a .camp-row: photo on one side,
+   details on the other (.camp-row-reverse swaps the sides). */
+
+/* Quick links under the hero text */
+.camp-jump{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.camp-jump a{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border: 1px solid rgba(218, 165, 32, 0.55);
+    border-radius: 999px;
+    background: rgba(23, 22, 21, 0.7);
+    color: var(--gold-light);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+.camp-jump a:hover,
+.camp-jump a:focus-visible{
+    background: var(--gold-light);
+    color: var(--bg-darkest);
+}
+.camp-icon{
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* One camp */
+.camp-section{
+    position: relative;
+    z-index: 2;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: clamp(56px, 8vw, 104px) 0;
+    /* Leaves room for the header when jumping here from the quick links */
+    scroll-margin-top: 24px;
+}
+.camp-row{
+    box-sizing: border-box;
+    width: var(--page-width);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(32px, 6vw, 88px);
+    align-items: center;
+}
+.camp-row-reverse .camp-media{
+    order: 2;
+}
+.camp-media{
+    position: relative;
+    margin: 0;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid rgba(218, 165, 32, 0.35);
+    border-radius: 18px;
+    background: var(--card-gradient);
+}
+.camp-media img{
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.camp-badge{
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid rgba(218, 165, 32, 0.6);
+    border-radius: 999px;
+    background: rgba(17, 17, 16, 0.85);
+    color: var(--gold-pale);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+.camp-copy h2{
+    margin: 0;
+    color: var(--cream);
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.1;
+}
+.camp-lead{
+    margin: 14px 0 0;
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    line-height: 1.65;
+}
+
+/* Dates / times / ages / price / location */
+.camp-facts{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 26px 0 0;
+}
+.camp-facts > div{
+    padding: 12px 14px;
+    border: 1px solid rgba(218, 165, 32, 0.3);
+    border-radius: 10px;
+    background: var(--card-gradient);
+}
+.camp-facts .camp-fact-wide{
+    grid-column: 1 / -1;
+}
+.camp-facts dt{
+    color: var(--gold);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+.camp-facts dd{
+    margin: 4px 0 0;
+    color: var(--cream);
+    font-size: 0.98rem;
+}
+
+/* What's included */
+.camp-list-title{
+    margin: 26px 0 0;
+    color: var(--gold-pale);
+    font-size: 1rem;
+}
+.camp-list{
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.camp-list li{
+    position: relative;
+    padding-left: 22px;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+.camp-list li::before{
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.55em;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+}
+.camp-button{
+    margin-top: 28px;
+}
+
+@media (max-width: 800px){
+    .camp-row{
+        grid-template-columns: 1fr;
+    }
+    /* On one column the photo always sits above the details */
+    .camp-row-reverse .camp-media{
+        order: 0;
+    }
+}
+@media (max-width: 700px){
+    .camp-row{
+        width: calc(100% - 32px);
+        gap: 24px;
+    }
+    .camp-section{
+        padding: 48px 0;
+        /* The phone header stays at the top, so leave room for it */
+        scroll-margin-top: 90px;
+    }
+    .camp-jump a{
+        padding: 8px 12px;
+        font-size: 0.72rem;
+    }
+}
+@media (prefers-reduced-motion: reduce){
+    .camp-jump a{
         transition: none;
     }
 }

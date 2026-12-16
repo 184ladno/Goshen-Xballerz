@@ -78,6 +78,7 @@ const EDITABLE_PAGES = [
 	{ file: "about.html", name: "About" },
 	{ file: "coaches.html", name: "Coaches" },
 	{ file: "membership.html", name: "Membership" },
+	{ file: "camps.html", name: "Camps" },
 	{ file: "contact.html", name: "Contact" },
 ];
 
