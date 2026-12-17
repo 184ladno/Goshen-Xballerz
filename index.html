@@ -22,7 +22,7 @@
         </div>
         <nav aria-label="Main navigation">
             <ul>
-                <li><a href="index.html">HOME</a></li>
+                <li><a href="index.html" aria-current="page">HOME</a></li>
                 <li><a href="about.html">ABOUT</a></li>
                 <li><a href="coaches.html">COACHES</a></li>
                 <li><a href="coaching.html">COACHING</a></li>
@@ -47,18 +47,49 @@
         <div class="title">
             <p class="hero-badge"><img src="images/logo.webp" alt=""> FOOTBALL COACHES</p>
             <h1>Develop your game.<span class="hero-gold">Build your confidence.</span>Own the pitch.</h1>
-            <p>We are qualified football coaches for young players.</p>
+            <p>Professional football coaching for young players.</p>
             <a class="header-button header-button-primary hero-cta" href="contact.html">
                 Book a Coaching Session
                 <span class="header-button-arrow"><img src="images/icon-arrow.webp" alt=""></span>
             </a>
         </div>
-        <div class="description">
-            <!-- The three points under the hero button (icons are inline SVG, coloured gold by CSS) -->
-            <p><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1 1.7V7zm10 0v2.7A2 2 0 0 0 18 8V7h-1z"/></svg> Expert Coaches</p>
-            <p><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h3v-6H3v6zm5 0h3V10H8v10zm5 0h3V6h-3v14zm5 0h3V2h-3v18z"/></svg> Player Development</p>
-            <p><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3z"/></svg> Safe &amp; Supportive Environment</p>
+        <!-- Curved gold line sweeping across the bottom of the hero (behind the founder and the player) -->
+        <svg class="hero-curve" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <defs>
+                <linearGradient id="hero-curve-gold" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#daa520" stop-opacity="0.2"/>
+                    <stop offset="0.3" stop-color="#daa520"/>
+                    <stop offset="0.7" stop-color="#f2c14e"/>
+                    <stop offset="1" stop-color="#daa520" stop-opacity="0.3"/>
+                </linearGradient>
+            </defs>
+            <path d="M0 96 C 180 30, 420 10, 640 16 S 900 40, 1000 34"/>
+        </svg>
+        <!-- Bottom bar of the hero: founder photo (a link down to the "Meet our coaches" section),
+             his message, name and title, then the three points. Styles: "Hero bottom bar" in section 4 of styles.css -->
+        <div class="hero-bottom">
+            <a class="hero-founder" href="#coaches" aria-label="Meet Gareth, our founder and head coach">
+                <img src="images/founder.png" alt="">
+            </a>
+            <div class="hero-founder-info">
+                <!-- Speech bubble: a message from the founder (the little tail points at him) -->
+                <blockquote class="hero-founder-quote">
+                    <p>Football is won<br>in the mind!</p>
+                </blockquote>
+                <p class="hero-founder-name">Gareth</p>
+                <p class="hero-founder-role">Founder &amp; Head Coach</p>
+                <p class="hero-founder-motto">Passion. Development. Results.</p>
+            </div>
+            <ul class="hero-features">
+                <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1 1.7V7zm10 0v2.7A2 2 0 0 0 18 8V7h-1z"/></svg>Expert Coaching</li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 4zm-6.5 2a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2zm13 0a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2zM12 12c3.3 0 6 1.8 6 4v3H6v-3c0-2.2 2.7-4 6-4zm-6.6.9A5.3 5.3 0 0 0 4.3 16v3H0v-2.6c0-1.9 2.3-3.4 5.4-3.5zm13.2 0c3.1.1 5.4 1.6 5.4 3.5V19h-4.3v-3c0-1.2-.4-2.2-1.1-3.1z"/></svg>Safe &amp; Supportive <br>Environment</li>
+                <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21h3v-7H3v7zm5 0h3v-10H8v10zm5 0h3V8h-3v13zm5 0h3V5h-3v16zM19 1l3 3h-2v2h-2V4h-2l3-3z"/></svg>Player Development</li>
+            </ul>
         </div>
+        <!-- Round "scroll down" button: jumps to the first section below -->
+        <a class="hero-scroll" href="#intro" aria-label="Scroll down to the next section">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 4h2v12.2l4.6-4.6 1.4 1.4-7 7-7-7 1.4-1.4 4.6 4.6V4z"/></svg>
+        </a>
         <button class="hero-player" type="button" aria-label="Learn about the Goshen XBallerz player" aria-haspopup="dialog" aria-controls="player-dialog">
             <img src="images/hero-player.webp" alt="">
         </button>
@@ -76,7 +107,7 @@
         <svg class="page-lines" viewBox="0 0 1000 3000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
             <defs>
                 <linearGradient id="page-line-gold" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#f8d98c"/>
+                    <stop offset="0" stop-color="#f2c14e"/>
                     <stop offset="0.5" stop-color="#daa520"/>
                     <stop offset="1" stop-color="#8a6512"/>
                 </linearGradient>
@@ -109,7 +140,7 @@
          ===================================================================== -->
 
     <!-- 1. INTRO – styles: "7a. Home intro" in styles.css -->
-    <section class="what-we-do" aria-labelledby="what-we-do-title">
+    <section class="what-we-do" id="intro" aria-labelledby="what-we-do-title">
         <div class="what-we-do-inner">
             <div class="what-we-do-copy">
                 <p class="feature-eyebrow">FOOTBALL COACHING</p>
@@ -263,7 +294,7 @@
     </section>
 
     <!-- 5. MEET OUR COACHES – styles: "7. Meet Gareth" in styles.css -->
-    <section class="coach-intro" aria-labelledby="coaches-title">
+    <section class="coach-intro" id="coaches" aria-labelledby="coaches-title">
         <div class="home-section-inner">
             <div class="feature-intro">
                 <p class="feature-eyebrow">MEET OUR COACHES</p>

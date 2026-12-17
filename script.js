@@ -144,13 +144,16 @@ function closeOnBackdropClick(dialog) {
 /* ---------- 1. Player pop-up (home page) ----------
    Clicking the big player image opens #player-dialog. */
 function initPlayerDialog() {
-	const trigger = document.querySelector(".hero-player");
-	const dialog = document.querySelector("#player-dialog");
-	if (!trigger || !dialog) return;
+	// The player (.hero-player) opens the pop-up named in its aria-controls
+	// attribute. (The founder is a plain link down to the coaches section.)
+	document.querySelectorAll(".hero-player").forEach((trigger) => {
+		const dialog = document.getElementById(trigger.getAttribute("aria-controls"));
+		if (!dialog) return;
 
-	trigger.addEventListener("click", () => dialog.showModal());
-	dialog.querySelector(".player-dialog-close").addEventListener("click", () => dialog.close());
-	closeOnBackdropClick(dialog);
+		trigger.addEventListener("click", () => dialog.showModal());
+		dialog.querySelector(".player-dialog-close").addEventListener("click", () => dialog.close());
+		closeOnBackdropClick(dialog);
+	});
 }
 
 
