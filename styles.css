@@ -760,12 +760,12 @@ body{
 }
 .feature-visual-column{
     position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100svh;
+    /* Only as tall as the panel + progress bar (no empty screen-height box),
+       so it starts right under the heading; while scrolling it still sticks
+       roughly in the middle of the screen (about 600px tall, so 50vh - 300px) */
+    top: max(24px, calc(50vh - 300px));
     display: flex;
     flex-direction: column;
-    justify-content: center;
     gap: 28px;
 }
 .feature-description-stage{
@@ -902,6 +902,11 @@ body{
     color: #aaa69d;
     opacity: 0.32;
     transition: color 280ms ease, opacity 280ms ease;
+}
+/* The first step starts at the top (level with the panel), not centred in its slot */
+.feature-copy:first-child{
+    justify-content: flex-start;
+    padding-top: 0;
 }
 .feature-copy:last-child{
     border-bottom: 0;
@@ -4397,5 +4402,186 @@ body.is-editing .feature-summary{
 @media (prefers-reduced-motion: reduce){
     .camp-jump a{
         transition: none;
+    }
+}
+
+/* =====================================================================
+   PHONES (700px and below): header + home hero, matching the mobile design
+   – header: logo, site name + tagline, menu button (Book Coaching and
+     Membership are in the menu; the hero has its own Book button)
+   – hero: text on the left over a big player on the right, the founder at
+     the bottom left with his name, title and message beside a gold line,
+     then the three points in a dark band across the bottom.
+   This block comes last so it wins over the older phone rules above.
+   ===================================================================== */
+@media (max-width: 700px){
+    /* ---- Header ---- */
+    .header-brand{
+        display: grid;
+        align-self: center;
+        width: auto;
+        margin: 0;
+        overflow: visible;
+        background: none;
+    }
+    .header-brand > *{
+        display: block;
+    }
+    .header h1{
+        font-size: clamp(0.95rem, 4.6vw, 1.2rem);
+        color: var(--gold-light);
+    }
+    .header-brand p{
+        font-size: clamp(0.44rem, 2.1vw, 0.55rem);
+        color: var(--cream);
+    }
+    .header-actions{
+        display: none;
+    }
+    .menu-toggle{
+        margin-left: auto;
+    }
+
+    /* ---- Hero ---- */
+    :root{
+        --hero-founder-h: clamp(180px, 54vw, 250px);
+    }
+    .navbar{
+        min-height: 0;
+        padding: 22px 20px 0;
+        gap: 0;
+    }
+    .title{
+        max-width: 66%;
+    }
+    .title .hero-badge{
+        margin-bottom: 16px;
+    }
+    .title h1{
+        margin-bottom: 0;
+        font-size: clamp(1.6rem, 8vw, 2.3rem);
+        line-height: 1.08;
+    }
+    /* Short gold line under the headline */
+    .title h1::after{
+        content: "";
+        display: block;
+        width: 56px;
+        height: 2px;
+        margin: 16px 0 14px;
+        background: var(--gold);
+    }
+    .title p{
+        margin: 0;
+        font-size: clamp(0.85rem, 3.8vw, 1rem);
+        line-height: 1.4;
+    }
+    .hero-cta{
+        margin-top: 18px;
+        padding: 12px 14px 12px 18px;
+        border-radius: 999px;
+        font-size: clamp(0.8rem, 3.6vw, 0.95rem);
+        letter-spacing: 0;
+        text-transform: none;
+    }
+    /* Big player on the right, cropped by the right edge */
+    .hero-player{
+        top: 60px;
+        left: auto;
+        right: -26vw;
+        transform: none;
+        translate: none;
+        height: clamp(400px, 118vw, 580px);
+    }
+
+    /* ---- Bottom of the hero: founder + name, then the points band ---- */
+    .hero-bottom{
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 0;
+        /* Full width: cancels the hero's side padding */
+        margin: 26px -20px 0;
+    }
+    .hero-founder{
+        display: block;
+        margin-left: calc(-1 * var(--founder-pad) - var(--hero-founder-h) * 0.08);
+    }
+    .hero-founder-info{
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-self: flex-end;
+        margin: 0 0 26px 2px;
+        padding: 6px 0 6px 14px;
+        border-left: 1px solid rgba(218, 165, 32, 0.6);
+    }
+    .hero-founder-name{
+        font-size: clamp(1rem, 4.6vw, 1.25rem);
+    }
+    .hero-founder-role{
+        font-size: clamp(0.8rem, 3.7vw, 0.95rem);
+    }
+    /* Short gold line under the title */
+    .hero-founder-role::after{
+        content: "";
+        display: block;
+        width: 48px;
+        height: 2px;
+        margin-top: 12px;
+        background: var(--gold);
+    }
+    .hero-founder-motto{
+        display: none;
+    }
+    /* His message sits under the gold line, like a signature (no bubble on phones) */
+    .hero-founder-quote{
+        order: 3;
+        position: static;
+        margin-top: 10px;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        white-space: normal;
+        animation: none;
+    }
+    .hero-founder-quote::after{
+        display: none;
+    }
+    .hero-founder-quote p{
+        font-family: "Brush Script MT", "Segoe Script", cursive;
+        font-size: clamp(1.05rem, 5vw, 1.35rem);
+        font-weight: 400;
+        line-height: 1.2;
+    }
+    /* The three points: a dark band across the bottom, side by side */
+    .hero-features{
+        flex: 0 0 100%;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 0;
+        margin: 0;
+        padding: 18px 6px 20px;
+        border-top: 1px solid rgba(218, 165, 32, 0.4);
+        background: #050505;
+    }
+    .hero-features li,
+    .hero-features li:first-child{
+        flex: 1;
+        flex-direction: column;
+        gap: 8px;
+        padding: 0 6px;
+        text-align: center;
+        font-size: clamp(0.72rem, 3.4vw, 0.9rem);
+    }
+    .hero-features li + li{
+        border-left: 1px solid rgba(218, 165, 32, 0.6);
+    }
+    .hero-features li br{
+        display: inline;
+    }
+    .hero-features svg{
+        width: 30px;
+        height: 30px;
     }
 }

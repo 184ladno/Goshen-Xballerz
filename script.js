@@ -515,6 +515,14 @@ function initPhoneMenu() {
 		item.innerHTML = '<a href="membership.html">MEMBERSHIP</a>';
 		list.append(item);
 	}
+	// Book Coaching link inside the drop-down too (the header button is hidden on phones)
+	const book = header.querySelector(".header-actions a.header-button-primary");
+	if (book) {
+		const item = document.createElement("li");
+		item.className = "nav-membership";
+		item.innerHTML = `<a href="${book.getAttribute("href")}">BOOK COACHING</a>`;
+		list.append(item);
+	}
 
 	const toggle = document.createElement("button");
 	toggle.type = "button";
