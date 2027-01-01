@@ -15,7 +15,7 @@ Open `index.html` in a browser to view it.
 | `dashboard.html` | Coach dashboard: add/edit/remove coaches, FAQ, page text (signed-in coaches only) |
 | `camps.html` | Camps page (winter, Easter and summer camps) |
 | `membership.html` | Membership page |
-| `coaching.html` | Not built yet (empty) |
+| `coaching.html` | Not used (empty, not linked from any page) |
 | `styles.css` | All styling for every page. Table of contents at the top |
 | `script.js` | All interactive features. **Settings at the top** (contact email, FAQ questions) |
 | `images/` | All images, in WebP format |
