@@ -11,8 +11,12 @@ Open `index.html` in a browser to view it.
 | `about.html` | About page (story rows + video) |
 | `coaches.html` | Coaches page (team cards that open a profile pop-up) |
 | `contact.html` | Contact page (enquiry form + phone/email details) |
-| `coach-login.html` | Coach login (demo login, see below) |
-| `dashboard.html` | Coach dashboard: add/edit/remove coaches, FAQ, page text (signed-in coaches only) |
+| `coach-login.html` | Staff login for the admin and coaches (see "Staff login" below) |
+| `dashboard.html` | Admin dashboard: coaches, FAQ, page text, staff logins (admin only) |
+| `coach-sessions.html` | Private sessions page for coaches |
+| `setup.html` | Creates the first admin account, once |
+| `api/` | The PHP files behind the login and saving |
+| `data/` | Saved accounts, content and sessions (on the host, not in git) |
 | `camps.html` | Camps page (winter, Easter and summer camps) |
 | `membership.html` | Membership page |
 | `coaching.html` | Not built yet (empty) |
@@ -26,7 +30,7 @@ Open `index.html` in a browser to view it.
 - **Change FAQ questions:** `script.js` → `POPULAR_QUESTIONS` at the top.
 - **Change the contact email:** `script.js` → `CONTACT_EMAIL`, and the email link in `contact.html`.
 - **Change the menu, header or footer:** they are copied into every page, so edit all four `.html` files.
-- **Add a coach:** add an entry to `COACHES` in the Settings at the top of `script.js` (or use the coach dashboard).
+- **Add a coach:** add an entry to `COACHES` in the Settings at the top of `script.js` (or use the admin dashboard).
 - **Add a camp:** in `camps.html`, copy a whole `<section class="camp-section">…</section>` block and add a link to it in `.camp-jump`.
 - **Add a story chapter:** in `about.html`, copy a whole `<article class="story-row">…</article>` block.
 - **Change the mobile layout:** each section in `styles.css` ends with `@media (max-width: 700px)` rules for phones.
@@ -48,13 +52,29 @@ Free tool: <https://squoosh.app> – drop in an image, choose WebP, resize, down
 3. Each feature in `script.js` only runs on pages that have its HTML, so an error usually means a class
    name or `id` was renamed in the HTML but not in the JS/CSS (or the other way round).
 
-## Coach login (demo)
+## Staff login (admin + coaches)
 
-- Log in at `coach-login.html` with **coach@goshenxballerz.co.uk** / **Goshen2026**
-  (change it in `script.js` → `DEMO_LOGIN`).
-- The dashboard lets you add, edit, reorder and remove coaches, edit the FAQ questions,
-  and open any page in edit mode (click text, then **Save**). A "Coach mode" bar appears
-  bottom-left on every page while signed in.
-- **Demo only:** the password is visible in `script.js`, and all changes are saved in the
-  browser (localStorage), so only that browser sees them. Going live needs a real server-side
-  login and storage (e.g. PHP + a database).
+One login page, `coach-login.html`, for everyone. The server decides what each person may do:
+
+| Login | Opens | Can do |
+| --- | --- | --- |
+| Admin | `dashboard.html` | Edit page text, coach cards and FAQ; add/remove logins; see every coach's sessions |
+| Coach | `coach-sessions.html` | Add, edit and remove their own sessions; change their own password |
+
+### Setting it up on the host (once)
+
+1. Copy `api/config.example.php` to `api/config.php` and put your own long secret phrase in `setup_code`.
+2. Upload the whole site, including `api/`, `data/` and their hidden `.htaccess` files. Needs PHP 8.0+ and `https://`.
+3. Open `setup.html` on the live site, enter the setup code and create your admin account. Setup then switches itself off.
+4. Sign in and add the coaches under **Staff logins**.
+5. Check that `https://your-site/data/users.json` shows **Forbidden**. If it shows text, the host ignores
+   `.htaccess`: move the data outside the public folder with `data_dir` in `api/config.php`.
+
+### Good to know
+
+- Everything is saved in `data/` **on the host**. When you upload a new version of the site, don't delete or
+  replace that folder. It is not in git, so download a copy now and then as a backup.
+- `data/backups/` keeps the last 30 versions of the website content.
+- After 5 wrong passwords a login is blocked for 15 minutes.
+- To try it on your own computer: `C:\xampp\php\php.exe -S localhost:8000` in this folder, then open
+  <http://localhost:8000/>. Live Server and double-clicking a file don't run PHP, so login won't work there.

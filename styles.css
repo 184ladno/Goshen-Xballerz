@@ -3711,33 +3711,6 @@ a.contact-detail-value:focus-visible{
    status box (.login-status). The coach bar and edit-mode outlines only
    appear for signed-in coaches (script.js sections 11–13). */
 
-/* Demo login details on the login page */
-.login-demo{
-    margin-top: 22px;
-    padding: 14px 16px;
-    border: 1px dashed rgba(218, 165, 32, 0.55);
-    border-radius: 8px;
-    background: rgba(218, 165, 32, 0.06);
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    line-height: 1.6;
-}
-.login-demo p{
-    margin: 0;
-}
-.login-demo .login-demo-title{
-    margin-bottom: 4px;
-    color: var(--gold);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-}
-.login-demo code{
-    color: var(--cream);
-    font-size: 0.92rem;
-}
-
 /* Dashboard layout */
 .dash-page{
     box-sizing: border-box;
@@ -4584,4 +4557,52 @@ body.is-editing .feature-summary{
         width: 30px;
         height: 30px;
     }
+}
+
+/* ---------- Staff pages: sessions, staff logins, setup ---------- */
+.login-field select{
+    box-sizing: border-box;
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid rgba(218, 165, 32, 0.5);
+    border-radius: 8px;
+    background: #161514;
+    color: var(--cream);
+    font: inherit;
+    font-size: 0.98rem;
+}
+.login-field select:focus{
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(218, 165, 32, 0.22);
+}
+/* Dark date/time pickers */
+.login-field input[type="date"],
+.login-field input[type="time"]{
+    color-scheme: dark;
+}
+.dash-subform{
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(218, 165, 32, 0.3);
+}
+.dash-subform h4{
+    margin: 0;
+    color: var(--cream);
+    font-size: 1.05rem;
+}
+#sessions-lists{
+    display: contents;
+}
+/* Keeps the line breaks coaches type in their notes */
+.session-notes{
+    margin: 8px 0 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    white-space: pre-line;
+}
+/* "hidden" always wins on the staff pages (button/form styles set display) */
+.login-body [hidden]{
+    display: none !important;
 }

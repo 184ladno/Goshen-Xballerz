@@ -3,16 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Coach dashboard | Goshen XBallerz</title>
+    <title>Admin dashboard | Goshen XBallerz</title>
     <meta name="robots" content="noindex"> <!-- keep this private page out of search results -->
     <link rel="stylesheet" href="styles.css">
     <script src="script.js" defer></script> <!-- all interactive features (pop-ups, FAQ, form…) -->
-    <!-- Not signed in? Go to the login page before anything shows. -->
-    <script>
-        try {
-            if (sessionStorage.getItem("gx-coach-session") !== "1" && localStorage.getItem("gx-coach-session") !== "1") location.replace("coach-login.html");
-        } catch (e) { location.replace("coach-login.html"); }
-    </script>
 </head>
 <body class="login-body dashboard-body">
     <!-- ===================== HEADER =====================
@@ -50,25 +44,25 @@
     </header>
 
     <!-- ===================== PAGE CONTENT ===================== -->
-    <!-- ===================== COACH DASHBOARD =====================
-         Only for signed-in coaches. Everything on this page is filled in
-         and run by script.js (section 13). DEMO: changes are saved in this
-         browser only. -->
+    <!-- ===================== ADMIN DASHBOARD =====================
+         Only for the signed-in admin. Everything on this page is filled in
+         and run by script.js (section 13), and saved on the server by the
+         files in api/, so every visitor sees the changes. -->
     <main class="dash-page">
         <div class="dash-inner">
             <section class="dash-top" aria-labelledby="dash-title">
                 <div>
-                    <p class="feature-eyebrow">COACHES AREA</p>
-                    <h2 id="dash-title">Coach dashboard</h2>
-                    <p class="login-lead">Add or remove coaches, update the FAQ and edit the text on any page.</p>
+                    <p class="feature-eyebrow">ADMIN AREA</p>
+                    <h2 id="dash-title">Admin dashboard</h2>
+                    <p class="login-lead">Signed in as <strong data-user-name></strong>. Changes you save here show for every visitor.</p>
                 </div>
                 <div class="dash-top-actions">
                     <a class="dash-button" href="index.html">View website</a>
+                    <a class="dash-button dash-button-ghost" href="coach-sessions.html">All sessions</a>
                     <button class="dash-button dash-button-ghost" type="button" data-sign-out>Log out</button>
                 </div>
             </section>
 
-            <p class="login-status is-info dash-note"><strong>Demo mode:</strong> changes are saved in this browser only, so other visitors won't see them. A live site needs a server to store them.</p>
 
             <!-- Coaches -->
             <section class="dash-panel" aria-labelledby="dash-coaches-title">
@@ -107,6 +101,74 @@
                     <p class="dash-saved" id="faq-status" role="status" aria-live="polite"></p>
                     <button class="dash-button" type="button" id="faq-save">Save questions</button>
                 </div>
+            </section>
+
+            <!-- Staff logins -->
+            <section class="dash-panel" aria-labelledby="dash-staff-title">
+                <div class="dash-panel-head">
+                    <div>
+                        <h3 id="dash-staff-title">Staff logins</h3>
+                        <p>Coaches can only open their own sessions page. Admins can also change the website.</p>
+                    </div>
+                </div>
+                <ul class="dash-list" id="staff-list"></ul>
+                <form class="login-form dash-subform" id="staff-form" autocomplete="off">
+                    <h4>Add a login</h4>
+                    <div class="dash-form-grid">
+                        <div class="login-field">
+                            <label for="sf-name">Name</label>
+                            <input id="sf-name" name="name" type="text" required>
+                        </div>
+                        <div class="login-field">
+                            <label for="sf-email">Email</label>
+                            <input id="sf-email" name="email" type="email" autocomplete="off" required>
+                        </div>
+                        <div class="login-field">
+                            <label for="sf-role">Access</label>
+                            <select id="sf-role" name="role">
+                                <option value="coach">Coach</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="login-field">
+                            <label for="sf-password">First password</label>
+                            <div class="login-password">
+                                <input id="sf-password" name="password" type="password" autocomplete="new-password" minlength="10" required>
+                                <button class="login-show" type="button" aria-controls="sf-password" aria-pressed="false">Show</button>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="login-status" role="status" aria-live="polite"></p>
+                    <div class="dash-form-actions">
+                        <button class="dash-button" type="submit">Add login</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Change own password -->
+            <section class="dash-panel" aria-labelledby="password-title">
+                <div class="dash-panel-head">
+                    <div>
+                        <h3 id="password-title">Change my password</h3>
+                        <p>At least 10 characters.</p>
+                    </div>
+                </div>
+                <form class="login-form" id="password-form">
+                    <div class="dash-form-grid">
+                        <div class="login-field">
+                            <label for="pw-current">Current password</label>
+                            <input id="pw-current" name="currentPassword" type="password" autocomplete="current-password" required>
+                        </div>
+                        <div class="login-field">
+                            <label for="pw-new">New password</label>
+                            <input id="pw-new" name="newPassword" type="password" autocomplete="new-password" minlength="10" required>
+                        </div>
+                    </div>
+                    <p class="login-status" role="status" aria-live="polite"></p>
+                    <div class="dash-form-actions">
+                        <button class="dash-button" type="submit">Change password</button>
+                    </div>
+                </form>
             </section>
 
             <!-- Reset -->
@@ -215,7 +277,7 @@
                     <li><a href="contact.html">Contact</a></li>
                     <li class="footer-login"><a href="coach-login.html">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 9V7A5 5 0 0 0 7 7v2a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zM9 7a3 3 0 0 1 6 0v2H9V7zm4 9.7V18h-2v-1.3a2 2 0 1 1 2 0z"/></svg>
-                        Coach login
+                        Staff login
                     </a></li>
                 </ul>
             </nav>

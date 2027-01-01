@@ -3,3 +3,10 @@ mail-config.php
 
 # macOS
 .DS_Store
+
+# Staff login settings (setup code) - copy api/config.example.php to make it
+api/config.php
+
+# Saved accounts, website content and coach sessions (they live on the host)
+data/*
+!data/.htaccess

@@ -1,0 +1,8 @@
+# Staff accounts, website content and coach sessions live here.
+# Nobody may open these files from the web - only the PHP files in api/.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Deny from all
+</IfModule>

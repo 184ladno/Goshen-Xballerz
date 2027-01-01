@@ -1,0 +1,9 @@
+# The settings file and the shared code must never be opened from the web.
+<FilesMatch "^(bootstrap|config.*)\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Deny from all
+    </IfModule>
+</FilesMatch>

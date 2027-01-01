@@ -14,11 +14,12 @@
      6. Compact sticky header (every page)
      7. Coach profile pop-ups (coaches page)
      8. Phone menu           (every page)
-     9. Coach login form     (coach login page – demo login, see DEMO_LOGIN)
+     9. Staff login + setup  (coach-login.html, setup.html – checked by api/login.php)
      10. Coach cards         (coaches page – built from COACHES)
-     11. Page text editor    (every page, signed-in coaches only)
-     12. Coach bar           (every page, signed-in coaches only)
-     13. Coach dashboard     (dashboard.html)
+     11. Page text editor    (every page, admin only)
+     12. Staff bar           (every page, signed-in staff only)
+     13. Admin dashboard     (dashboard.html – admin only)
+     14. Coach sessions      (coach-sessions.html – coaches; the admin sees all)
 
    Tip: if something stops working, open the browser's developer tools
    (F12 → Console). Errors there show the line number in this file.
@@ -68,9 +69,6 @@ const COACHES = [
 	})),
 ];
 
-// DEMO coach login. This is NOT secure: anyone can read it in this file.
-// Swap it for a real login (server + database) before going live.
-const DEMO_LOGIN = { email: "coach@goshenxballerz.co.uk", password: "Goshen2026" };
 
 // Pages whose text can be edited from the dashboard.
 const EDITABLE_PAGES = [
@@ -83,35 +81,77 @@ const EDITABLE_PAGES = [
 ];
 
 
-/* ---------- Saved data (coach login + website edits) ----------
-   DEMO ONLY: everything is saved in this browser (localStorage), so
-   changes are only seen on this computer/browser. A live site would
-   send them to a server instead. */
-const SESSION_KEY = "gx-coach-session";
-const DATA_KEY = "gx-site-data";
+/* ---------- Saved data + staff login (the server: api/ folder) ----------
+   Website content (page text, coach cards, FAQ) and the staff login live
+   on the server, so every visitor sees the same changes:
+     api/content.php   the content (anyone can read it, only the admin saves)
+     api/me.php        who is signed in + the security token for changes
+   Without the server (e.g. opening the .html files straight from your
+   computer) the site simply shows its original content. */
+const API = "api/";
+let SITE_DATA = {};        // content saved by the admin
+let CURRENT_USER = null;   // { id, name, email, role: "admin" | "coach" } when signed in
+let CSRF_TOKEN = "";       // sent with every change, so other websites can't make them
+let SETUP_NEEDED = false;  // true until the first admin is created at setup.html
 
-function readStorage(storage, key) {
-	try { return storage.getItem(key); } catch { return null; }
+// Talks to a file in api/. Sends `body` as JSON (a POST) when given.
+async function api(path, body) {
+	const options = { credentials: "same-origin", headers: { Accept: "application/json" } };
+	if (body !== undefined) {
+		options.method = "POST";
+		options.headers["Content-Type"] = "application/json";
+		options.headers["X-CSRF-Token"] = CSRF_TOKEN;
+		options.body = JSON.stringify(body);
+	}
+	let response;
+	try {
+		response = await fetch(API + path, options);
+	} catch {
+		throw new Error("The server can't be reached. Check your internet connection and try again.");
+	}
+	let result = {};
+	try { result = await response.json(); } catch { /* not JSON, e.g. no PHP on this server */ }
+	if (!response.ok || result.ok === false) {
+		throw new Error(result.message || "Something went wrong on the server. Please try again.");
+	}
+	return result;
 }
-function isCoachSignedIn() {
-	return readStorage(sessionStorage, SESSION_KEY) === "1" || readStorage(localStorage, SESSION_KEY) === "1";
+
+// Loads the content and the login state before the page's features start.
+async function loadServerState() {
+	const timeout = new Promise((resolve) => setTimeout(resolve, 4000));
+	const [content, me] = await Promise.all([
+		Promise.race([api("content.php"), timeout]).catch(() => null),
+		Promise.race([api("me.php"), timeout]).catch(() => null),
+	]);
+	if (content && content.data) SITE_DATA = content.data;
+	if (me) {
+		CURRENT_USER = me.user;
+		CSRF_TOKEN = me.csrf || "";
+		SETUP_NEEDED = Boolean(me.setupNeeded);
+	}
 }
-function signCoachIn(remember) {
-	try { (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, "1"); } catch { /* storage blocked */ }
-}
-function signCoachOut() {
-	try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch { /* storage blocked */ }
+
+function isSignedIn() { return Boolean(CURRENT_USER); }
+function isAdmin() { return Boolean(CURRENT_USER && CURRENT_USER.role === "admin"); }
+function homeFor(user) { return user && user.role === "admin" ? "dashboard.html" : "coach-sessions.html"; }
+
+async function signOut() {
+	try { await api("logout.php", {}); } catch { /* signed out on the server anyway */ }
 	window.location.href = "coach-login.html";
 }
+// A copy, so changes only count once they are saved.
 function loadSiteData() {
-	try { return JSON.parse(localStorage.getItem(DATA_KEY)) || {}; } catch { return {}; }
+	return JSON.parse(JSON.stringify(SITE_DATA || {}));
 }
-function saveSiteData(data) {
+// Saves the whole content to the server (admin only). Returns true if it worked.
+async function saveSiteData(data) {
 	try {
-		localStorage.setItem(DATA_KEY, JSON.stringify(data));
+		const result = await api("content.php", { data });
+		SITE_DATA = result.data || data;
 		return true;
-	} catch {
-		alert("Sorry, the changes could not be saved. The browser's storage may be full (try smaller photos) or blocked.");
+	} catch (error) {
+		alert(`Sorry, the changes could not be saved. ${error.message}`);
 		return false;
 	}
 }
@@ -559,76 +599,125 @@ function initPhoneMenu() {
 }
 
 
-/* ---------- 9. Coach login form (coach login page) ----------
-   Checks the email + password against DEMO_LOGIN (see Settings) and, if
-   they match, opens the dashboard. "Remember me" keeps the coach signed
-   in after the browser is closed. The Show/Hide button toggles the
-   password visibility. */
+/* ---------- 9. Staff login + first-time setup ----------
+   coach-login.html: one login for coaches and the admin. api/login.php
+   checks the password on the server and says where to go next: the admin
+   to the dashboard (website content), a coach to their sessions page.
+   "Remember me" keeps them signed in for 30 days.
+   setup.html: creates the first admin account, once, with the setup code
+   from api/config.php. */
+
+// The Show/Hide button next to a password box.
+function wirePasswordToggle(form) {
+	form.querySelectorAll(".login-show").forEach((button) => {
+		const input = form.querySelector(`#${button.getAttribute("aria-controls")}`);
+		button.addEventListener("click", () => {
+			const show = input.type === "password";
+			input.type = show ? "text" : "password";
+			button.textContent = show ? "Hide" : "Show";
+			button.setAttribute("aria-pressed", String(show));
+			input.focus();
+		});
+	});
+	form.addEventListener("input", (event) => {
+		if (event.target.getAttribute("aria-invalid") === "true") event.target.setAttribute("aria-invalid", "false");
+	});
+}
+
+function setFormStatus(form, message, isInfo) {
+	const status = form.querySelector(".login-status");
+	status.textContent = message;
+	status.classList.toggle("is-info", Boolean(isInfo));
+}
+
 function initCoachLogin() {
 	const form = document.querySelector("#login-form");
 	if (!form) return;
 
-	// Already signed in? Go straight to the dashboard.
-	if (isCoachSignedIn()) {
-		window.location.replace("dashboard.html");
+	// Already signed in? Go straight to the right page.
+	if (isSignedIn()) {
+		window.location.replace(homeFor(CURRENT_USER));
 		return;
 	}
+	// No admin yet: point to the one-time setup page.
+	const setupNote = document.querySelector("#login-setup-note");
+	if (setupNote) setupNote.hidden = !SETUP_NEEDED;
 
 	const email = form.querySelector("#login-email");
 	const password = form.querySelector("#login-password");
 	const remember = form.querySelector('[name="remember"]');
-	const showButton = form.querySelector(".login-show");
-	const status = form.querySelector(".login-status");
+	const submit = form.querySelector('[type="submit"]');
+	wirePasswordToggle(form);
 
-	showButton.addEventListener("click", () => {
-		const show = password.type === "password";
-		password.type = show ? "text" : "password";
-		showButton.textContent = show ? "Hide" : "Show";
-		showButton.setAttribute("aria-pressed", String(show));
-		password.focus();
-	});
-
-	function setStatus(message, isInfo) {
-		status.textContent = message;
-		status.classList.toggle("is-info", isInfo);
-	}
-
-	form.addEventListener("submit", (event) => {
+	form.addEventListener("submit", async (event) => {
 		event.preventDefault();
 		const emailOk = email.value.trim() !== "" && email.checkValidity();
 		const passwordOk = password.value !== "";
 		email.setAttribute("aria-invalid", String(!emailOk));
 		password.setAttribute("aria-invalid", String(!passwordOk));
-
 		if (!emailOk) {
-			setStatus("Please enter the email address you use with Goshen XBallerz.", false);
+			setFormStatus(form, "Please enter the email address you use with Goshen XBallerz.");
 			email.focus();
 			return;
 		}
 		if (!passwordOk) {
-			setStatus("Please enter your password.", false);
+			setFormStatus(form, "Please enter your password.");
 			password.focus();
 			return;
 		}
 
-		const matches = email.value.trim().toLowerCase() === DEMO_LOGIN.email.toLowerCase()
-			&& password.value === DEMO_LOGIN.password;
-		if (!matches) {
-			email.setAttribute("aria-invalid", "true");
+		submit.disabled = true;
+		setFormStatus(form, "Signing in...", true);
+		try {
+			const result = await api("login.php", {
+				email: email.value.trim(),
+				password: password.value,
+				remember: Boolean(remember && remember.checked),
+			});
+			setFormStatus(form, "Signed in. Opening your page...", true);
+			window.location.href = result.home || homeFor(result.user);
+		} catch (error) {
+			submit.disabled = false;
 			password.setAttribute("aria-invalid", "true");
-			setStatus("That email or password isn't right. Please try again.", false);
+			setFormStatus(form, error.message);
 			password.select();
+		}
+	});
+}
+
+function initSetup() {
+	const form = document.querySelector("#setup-form");
+	if (!form) return;
+	if (!SETUP_NEEDED) {
+		// Setup is done (or the server isn't reachable): nothing to do here.
+		form.hidden = true;
+		document.querySelector("#setup-done").hidden = false;
+		return;
+	}
+	wirePasswordToggle(form);
+	const submit = form.querySelector('[type="submit"]');
+
+	form.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		const value = (name) => form.elements[name].value;
+		if (value("password") !== value("password2")) {
+			form.elements.password2.setAttribute("aria-invalid", "true");
+			setFormStatus(form, "The two passwords don't match.");
 			return;
 		}
-
-		signCoachIn(remember && remember.checked);
-		setStatus("Signed in. Opening your dashboard...", true);
-		window.location.href = "dashboard.html";
-	});
-
-	form.addEventListener("input", (event) => {
-		if (event.target.getAttribute("aria-invalid") === "true") {
-			event.target.setAttribute("aria-invalid", "false");
+		submit.disabled = true;
+		setFormStatus(form, "Creating your admin account...", true);
+		try {
+			const result = await api("setup.php", {
+				setupCode: value("setupCode").trim(),
+				name: value("name").trim(),
+				email: value("email").trim(),
+				password: value("password"),
+			});
+			window.location.href = result.home || "dashboard.html";
+		} catch (error) {
+			submit.disabled = false;
+			setFormStatus(form, error.message);
 		}
 	});
 }
@@ -674,7 +763,7 @@ function initCoachList() {
 }
 
 
-/* ---------- 11. Page text editor (every page, coaches only) ----------
+/* ---------- 11. Page text editor (every page, admin only) ----------
    Text on a page (headings, paragraphs, list items, quotes) gets a
    number in page order. Edits are saved under that number together with
    the original text, and only re-applied while the original still
@@ -688,7 +777,8 @@ let pageEditables = [];   // the editable elements, in page order
 let pageOriginals = [];   // their HTML as written in the .html file
 
 function applyPageEdits() {
-	if (document.body.classList.contains("dashboard-body") || document.querySelector("#login-form")) return;
+	// Not on the staff pages (login, setup, dashboard, sessions): they all have body.login-body
+	if (document.body.classList.contains("login-body")) return;
 
 	const candidates = [...document.querySelectorAll(EDITABLE_TAGS)].filter((el) => !el.closest(EDIT_SKIP));
 	// Keep only the innermost ones (e.g. the <p> inside an <li>, not both).
@@ -726,7 +816,7 @@ function startPageEditing(bar) {
 	});
 }
 
-function savePageEdits() {
+async function savePageEdits() {
 	const data = loadSiteData();
 	data.pages = data.pages || {};
 	const edits = {};
@@ -738,30 +828,32 @@ function savePageEdits() {
 	return saveSiteData(data);
 }
 
-function resetPageEdits(file) {
+async function resetPageEdits(file) {
 	const data = loadSiteData();
 	if (data.pages) delete data.pages[file];
-	saveSiteData(data);
+	return saveSiteData(data);
 }
 
 
-/* ---------- 12. Coach bar (every page, coaches only) ----------
-   When a coach is signed in, a small bar at the bottom-left offers
-   "Edit page text", "Dashboard" and "Log out". Opening a page with
-   ?edit=1 (the dashboard's "Edit text" links) starts editing straight away. */
+/* ---------- 12. Staff bar (every page, signed-in staff only) ----------
+   A small bar at the bottom-left while staff are signed in.
+   Admin: "Edit page text", "Dashboard", "Log out". Opening a page with
+   ?edit=1 (the dashboard's "Edit text" links) starts editing straight away.
+   Coach: "My sessions", "Log out" (coaches can't change the website). */
 function initCoachBar() {
-	if (!isCoachSignedIn() || document.body.classList.contains("dashboard-body") || document.querySelector("#login-form")) return;
+	if (!isSignedIn() || document.body.classList.contains("login-body")) return;
 
-	const canEdit = pageEditables.length > 0;
+	const admin = isAdmin();
+	const canEdit = admin && pageEditables.length > 0;
 	const bar = document.createElement("div");
 	bar.className = "coach-bar";
 	bar.setAttribute("role", "region");
-	bar.setAttribute("aria-label", "Coach tools");
+	bar.setAttribute("aria-label", "Staff tools");
 	bar.innerHTML = `
-		<span class="coach-bar-label">COACH MODE</span>
+		<span class="coach-bar-label">${admin ? "ADMIN" : "COACH"} · ${escapeHtml(CURRENT_USER.name)}</span>
 		<div class="coach-bar-view">
 			${canEdit ? '<button type="button" class="coach-bar-button coach-bar-primary" data-action="edit">Edit page text</button>' : ""}
-			<a class="coach-bar-button" href="dashboard.html">Dashboard</a>
+			<a class="coach-bar-button" href="${admin ? "dashboard.html" : "coach-sessions.html"}">${admin ? "Dashboard" : "My sessions"}</a>
 			<button type="button" class="coach-bar-button" data-action="logout">Log out</button>
 		</div>
 		<div class="coach-bar-edit">
@@ -772,15 +864,21 @@ function initCoachBar() {
 		</div>`;
 	document.body.append(bar);
 
-	bar.addEventListener("click", (event) => {
-		const action = event.target.closest("[data-action]")?.dataset.action;
+	bar.addEventListener("click", async (event) => {
+		const button = event.target.closest("[data-action]");
+		const action = button?.dataset.action;
 		if (action === "edit") startPageEditing(bar);
-		if (action === "logout") signCoachOut();
-		if (action === "save" && savePageEdits()) location.reload();
+		if (action === "logout") signOut();
 		if (action === "cancel") location.reload();
+		if (action === "save") {
+			button.disabled = true;
+			button.textContent = "Saving...";
+			if (await savePageEdits()) location.reload();
+			button.disabled = false;
+			button.textContent = "Save";
+		}
 		if (action === "reset" && confirm("Put all the text on this page back to the original? Your edits to this page will be removed.")) {
-			resetPageEdits(currentPageFile());
-			location.reload();
+			if (await resetPageEdits(currentPageFile())) location.reload();
 		}
 	});
 
@@ -792,20 +890,27 @@ function initCoachBar() {
 }
 
 
-/* ---------- 13. Coach dashboard (dashboard.html) ----------
+/* ---------- 13. Admin dashboard (dashboard.html – admin only) ----------
    Add / edit / reorder / remove coaches, edit the FAQ questions, open
-   any page in edit mode, and reset everything. */
+   any page in edit mode, reset everything, and manage the staff logins
+   (add coach logins, reset passwords, remove logins). Everything is saved
+   on the server (api/content.php and api/users.php). */
 function initDashboard() {
 	if (!document.body.classList.contains("dashboard-body")) return;
-	if (!isCoachSignedIn()) {
+	if (!isSignedIn()) {
 		window.location.replace("coach-login.html");
 		return;
 	}
+	if (!isAdmin()) {
+		window.location.replace(homeFor(CURRENT_USER));
+		return;
+	}
+	document.querySelectorAll("[data-user-name]").forEach((el) => { el.textContent = CURRENT_USER.name; });
 
-	document.querySelectorAll("[data-sign-out]").forEach((button) => button.addEventListener("click", signCoachOut));
-	document.querySelector("#dash-reset-all").addEventListener("click", () => {
+	document.querySelectorAll("[data-sign-out]").forEach((button) => button.addEventListener("click", signOut));
+	document.querySelector("#dash-reset-all").addEventListener("click", async () => {
 		if (!confirm("Reset the whole website to the original version? All coaches, FAQ and text changes will be lost.")) return;
-		try { localStorage.removeItem(DATA_KEY); } catch { /* storage blocked */ }
+		if (!(await saveSiteData({}))) return;
 		renderCoaches();
 		renderFaq();
 		renderPages();
@@ -905,7 +1010,7 @@ function initDashboard() {
 		setPhoto("");
 	});
 
-	form.addEventListener("submit", (event) => {
+	form.addEventListener("submit", async (event) => {
 		event.preventDefault();
 		const name = form.elements.name.value.trim();
 		if (!name) {
@@ -927,7 +1032,7 @@ function initDashboard() {
 		const coaches = [...getCoaches()];
 		if (editingIndex >= 0) coaches[editingIndex] = coach;
 		else coaches.push(coach);
-		if (saveCoaches(coaches)) {
+		if (await saveCoaches(coaches)) {
 			dialog.close();
 			renderCoaches();
 		}
@@ -936,7 +1041,7 @@ function initDashboard() {
 	closeOnBackdropClick(dialog);
 
 	document.querySelector("#coach-add").addEventListener("click", () => openCoachForm(-1));
-	coachList.addEventListener("click", (event) => {
+	coachList.addEventListener("click", async (event) => {
 		const button = event.target.closest("button");
 		if (!button) return;
 		const coaches = [...getCoaches()];
@@ -945,13 +1050,13 @@ function initDashboard() {
 			const index = Number(button.dataset.remove);
 			if (!confirm(`Remove ${coaches[index].name} from the website?`)) return;
 			coaches.splice(index, 1);
-			if (saveCoaches(coaches)) renderCoaches();
+			if (await saveCoaches(coaches)) renderCoaches();
 		}
 		if (button.dataset.move) {
 			const from = Number(button.dataset.index);
 			const to = from + Number(button.dataset.move);
 			[coaches[from], coaches[to]] = [coaches[to], coaches[from]];
-			if (saveCoaches(coaches)) renderCoaches();
+			if (await saveCoaches(coaches)) renderCoaches();
 		}
 	});
 
@@ -984,7 +1089,7 @@ function initDashboard() {
 	faqList.addEventListener("click", (event) => {
 		if (event.target.closest("[data-faq-remove]")) event.target.closest(".dash-faq").remove();
 	});
-	document.querySelector("#faq-save").addEventListener("click", () => {
+	document.querySelector("#faq-save").addEventListener("click", async () => {
 		const faq = [...faqList.querySelectorAll(".dash-faq")]
 			.map((row) => ({
 				question: row.querySelector(".dash-faq-question").value.trim(),
@@ -993,7 +1098,7 @@ function initDashboard() {
 			.filter((item) => item.question);
 		const data = loadSiteData();
 		data.faq = faq;
-		if (saveSiteData(data)) {
+		if (await saveSiteData(data)) {
 			renderFaq();
 			faqStatus.textContent = "Questions saved. They now show in the FAQ pop-up on every page.";
 		}
@@ -1017,12 +1122,65 @@ function initDashboard() {
 				</li>`;
 		}).join("");
 	}
-	pageList.addEventListener("click", (event) => {
+	pageList.addEventListener("click", async (event) => {
 		const button = event.target.closest("[data-page-reset]");
 		if (!button || !confirm("Put all the text on this page back to the original?")) return;
-		resetPageEdits(button.dataset.pageReset);
+		await resetPageEdits(button.dataset.pageReset);
 		renderPages();
 	});
+
+	/* --- Staff logins (api/users.php) --- */
+	const staffList = document.querySelector("#staff-list");
+	const staffForm = document.querySelector("#staff-form");
+
+	function renderStaff(users) {
+		staffList.innerHTML = users.map((user) => {
+			const me = user.id === CURRENT_USER.id;
+			return `
+				<li class="dash-page-row">
+					<div>
+						<p class="dash-coach-name">${escapeHtml(user.name)}${me ? " (you)" : ""}</p>
+						<p class="dash-page-meta">${user.role === "admin" ? "Admin" : "Coach"} · ${escapeHtml(user.email)}</p>
+					</div>
+					<div class="dash-coach-actions">
+						<button type="button" class="dash-button dash-button-small" data-staff-reset="${user.id}" data-name="${escapeHtml(user.name)}">New password</button>
+						${me ? "" : `<button type="button" class="dash-button dash-button-small dash-button-danger" data-staff-remove="${user.id}" data-name="${escapeHtml(user.name)}">Remove</button>`}
+					</div>
+				</li>`;
+		}).join("");
+	}
+	async function staffAction(body, doneMessage) {
+		try {
+			const result = await api("users.php", body);
+			renderStaff(result.users);
+			if (doneMessage) setFormStatus(staffForm, doneMessage, true);
+			return true;
+		} catch (error) {
+			setFormStatus(staffForm, error.message);
+			return false;
+		}
+	}
+	wirePasswordToggle(staffForm);
+	staffForm.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		const { name, email, role, password } = staffForm.elements;
+		const added = await staffAction(
+			{ action: "create", name: name.value.trim(), email: email.value.trim(), role: role.value, password: password.value },
+			`Login added. Give ${name.value.trim()} the email and password; they can change the password on their page.`);
+		if (added) staffForm.reset();
+	});
+	staffList.addEventListener("click", (event) => {
+		const button = event.target.closest("button");
+		if (!button) return;
+		if (button.dataset.staffReset) {
+			const password = prompt(`New password for ${button.dataset.name} (at least 10 characters):`);
+			if (password) staffAction({ action: "reset-password", id: button.dataset.staffReset, password }, `New password saved for ${button.dataset.name}.`);
+		}
+		if (button.dataset.staffRemove && confirm(`Remove the login of ${button.dataset.name}? They won't be able to sign in any more.`)) {
+			staffAction({ action: "delete", id: button.dataset.staffRemove }, `${button.dataset.name}'s login was removed.`);
+		}
+	});
+	api("users.php").then((result) => renderStaff(result.users)).catch((error) => setFormStatus(staffForm, error.message));
 
 	renderCoaches();
 	renderFaq();
@@ -1030,17 +1188,165 @@ function initDashboard() {
 }
 
 
+/* ---------- 14. Coach sessions (coach-sessions.html) ----------
+   Private page for signed-in coaches: add, edit and remove their own
+   training sessions. The admin sees every coach's sessions. The server
+   (api/sessions.php) decides what each person may see and change. */
+function initSessions() {
+	if (!document.body.classList.contains("sessions-body")) return;
+	if (!isSignedIn()) {
+		window.location.replace("coach-login.html");
+		return;
+	}
+	const admin = isAdmin();
+	document.querySelectorAll("[data-user-name]").forEach((el) => { el.textContent = CURRENT_USER.name; });
+	document.querySelectorAll("[data-sign-out]").forEach((button) => button.addEventListener("click", signOut));
+	document.querySelector("#sessions-title").textContent = admin ? "All sessions" : "My sessions";
+	document.querySelectorAll("[data-admin-only]").forEach((el) => { el.hidden = !admin; });
+
+	const form = document.querySelector("#session-form");
+	const formTitle = document.querySelector("#session-form-title");
+	const submit = form.querySelector('[type="submit"]');
+	const cancel = form.querySelector("[data-cancel]");
+	const upcomingList = document.querySelector("#sessions-upcoming");
+	const pastList = document.querySelector("#sessions-past");
+	let sessions = [];
+	let editingId = "";  // "" = adding a new session
+
+	// Today as YYYY-MM-DD in the coach's own time zone.
+	function today() {
+		const now = new Date();
+		return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+	}
+	function niceDate(date) {
+		const [year, month, day] = date.split("-").map(Number);
+		return new Date(year, month - 1, day).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+	}
+	function rowHtml(session) {
+		const meta = [session.time, session.location, admin ? `Coach: ${session.coachName}` : ""].filter(Boolean).map(escapeHtml).join(" · ");
+		return `
+			<li class="dash-page-row session-row">
+				<div>
+					<p class="dash-coach-name">${escapeHtml(niceDate(session.date))}${session.group ? ` – ${escapeHtml(session.group)}` : ""}</p>
+					${meta ? `<p class="dash-page-meta">${meta}</p>` : ""}
+					${session.notes ? `<p class="session-notes">${escapeHtml(session.notes)}</p>` : ""}
+				</div>
+				<div class="dash-coach-actions">
+					<button type="button" class="dash-button dash-button-small" data-edit="${session.id}">Edit</button>
+					<button type="button" class="dash-button dash-button-small dash-button-danger" data-remove="${session.id}">Remove</button>
+				</div>
+			</li>`;
+	}
+	function render() {
+		const upcoming = sessions.filter((session) => session.date >= today());
+		const past = sessions.filter((session) => session.date < today()).reverse();  // newest first
+		upcomingList.innerHTML = upcoming.map(rowHtml).join("") || '<li class="dash-empty">No upcoming sessions.</li>';
+		pastList.innerHTML = past.map(rowHtml).join("") || '<li class="dash-empty">No past sessions yet.</li>';
+	}
+	function stopEditing() {
+		editingId = "";
+		form.reset();
+		formTitle.textContent = "Add a session";
+		submit.textContent = "Add session";
+		cancel.hidden = true;
+	}
+
+	form.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		const { date, time, location: place, group, notes } = form.elements;
+		if (!date.value) {
+			date.setAttribute("aria-invalid", "true");
+			setFormStatus(form, "Please choose a date.");
+			date.focus();
+			return;
+		}
+		submit.disabled = true;
+		try {
+			const body = { action: "save", date: date.value, time: time.value, location: place.value, group: group.value, notes: notes.value };
+			if (editingId) body.id = editingId;
+			sessions = (await api("sessions.php", body)).sessions;
+			const message = editingId ? "Session updated." : "Session added.";
+			stopEditing();
+			render();
+			setFormStatus(form, message, true);
+		} catch (error) {
+			setFormStatus(form, error.message);
+		}
+		submit.disabled = false;
+	});
+	form.addEventListener("input", (event) => event.target.removeAttribute("aria-invalid"));
+	cancel.addEventListener("click", () => {
+		stopEditing();
+		setFormStatus(form, "");
+	});
+
+	document.querySelector("#sessions-lists").addEventListener("click", async (event) => {
+		const button = event.target.closest("button");
+		const session = button && sessions.find((item) => item.id === (button.dataset.edit || button.dataset.remove));
+		if (!session) return;
+		if (button.dataset.edit) {
+			editingId = session.id;
+			["date", "time", "location", "group", "notes"].forEach((name) => { form.elements[name].value = session[name] || ""; });
+			formTitle.textContent = "Edit session";
+			submit.textContent = "Save changes";
+			cancel.hidden = false;
+			setFormStatus(form, "");
+			form.scrollIntoView({ block: "center" });
+			form.elements.date.focus();
+			return;
+		}
+		if (!confirm(`Remove the session on ${niceDate(session.date)}?`)) return;
+		try {
+			sessions = (await api("sessions.php", { action: "delete", id: session.id })).sessions;
+			if (editingId === session.id) stopEditing();
+			render();
+		} catch (error) {
+			alert(error.message);
+		}
+	});
+
+	stopEditing();
+	api("sessions.php")
+		.then((result) => { sessions = result.sessions; render(); })
+		.catch((error) => setFormStatus(form, error.message));
+}
+
+// "Change my password" form (sessions page and dashboard).
+function initPasswordForm() {
+	const form = document.querySelector("#password-form");
+	if (!form || !isSignedIn()) return;
+	form.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		const { currentPassword, newPassword } = form.elements;
+		try {
+			await api("account.php", { currentPassword: currentPassword.value, newPassword: newPassword.value });
+			form.reset();
+			setFormStatus(form, "Password changed.", true);
+		} catch (error) {
+			setFormStatus(form, error.message);
+		}
+	});
+}
+
+
 /* ---------- Start everything ---------- */
-applyPageEdits();   // first, so the sections below copy the edited text
-initCoachList();    // before initCoachDialogs, which needs the cards
-initPlayerDialog();
-document.querySelectorAll(".feature-showcase").forEach(initFeatureShowcase);
-initScrolling();
-initFaqWidget();
-initContactForm();
-initMiniHeader();
-initCoachDialogs();
-initPhoneMenu();
-initCoachLogin();
-initCoachBar();
-initDashboard();
+async function startSite() {
+	await loadServerState();   // saved content + who is signed in
+	applyPageEdits();   // first, so the sections below copy the edited text
+	initCoachList();    // before initCoachDialogs, which needs the cards
+	initPlayerDialog();
+	document.querySelectorAll(".feature-showcase").forEach(initFeatureShowcase);
+	initScrolling();
+	initFaqWidget();
+	initContactForm();
+	initMiniHeader();
+	initCoachDialogs();
+	initCoachLogin();
+	initSetup();
+	initCoachBar();
+	initDashboard();
+	initSessions();
+	initPasswordForm();
+}
+initPhoneMenu();   // doesn't need the server, so the menu works straight away
+startSite();
